@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { buildArticleMeta } from '../hooks/useSEO';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import NewsletterSignupBar from '../components/ui/NewsletterSignupBar';
+import { staticFetch } from '../lib/staticApi';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 function getYouTubeEmbedUrl(url) {
   // https://www.youtube.com/watch?v=ID  or  https://youtu.be/ID  or  https://youtube.com/shorts/ID
@@ -79,7 +79,7 @@ export default function NewsDetail() {
   const fetchArticle = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_URL}/api/news/${slug}`);
+      const response = await staticFetch(`/api/news/${slug}`);
 
       if (!response.ok) {
         if (response.status === 404) {

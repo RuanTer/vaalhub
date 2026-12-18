@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { staticFetch } from '../lib/staticApi';
+import { POPULAR_SERVICES } from '../config/constants';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const SITE_URL = 'https://vaalhub.co.za';
 
 function slugify(text = '') {
@@ -26,7 +27,6 @@ function formatDate(dateString) {
  */
 export default function TownDynamicContent({ townName, townSlug, province = 'Gauteng', description }) {
   const [news, setNews] = useState([]);
-  const [events, setEvents] = useState([]);
   const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [bizTotal, setBizTotal] = useState(null);
@@ -35,19 +35,14 @@ export default function TownDynamicContent({ townName, townSlug, province = 'Gau
   useEffect(() => {
     async function fetchContent() {
       try {
-        const [newsRes, eventsRes, bizRes] = await Promise.allSettled([
-          fetch(`${API_URL}/api/news?area=${townName}&limit=5`),
-          fetch(`${API_URL}/api/events?location=${townName}&limit=5`),
-          fetch(`${API_URL}/api/businesses?location=${townName}&status=published&limit=50`),
+        const [newsRes, bizRes] = await Promise.allSettled([
+          staticFetch(`/api/news?area=${townName}&limit=5`),
+          staticFetch(`/api/businesses?location=${townName}&status=published&limit=50`),
         ]);
 
         if (newsRes.status === 'fulfilled' && newsRes.value.ok) {
           const data = await newsRes.value.json();
           setNews(data.data || []);
-        }
-        if (eventsRes.status === 'fulfilled' && eventsRes.value.ok) {
-          const data = await eventsRes.value.json();
-          setEvents(data.data || []);
         }
         if (bizRes.status === 'fulfilled' && bizRes.value.ok) {
           const data = await bizRes.value.json();
@@ -77,26 +72,26 @@ export default function TownDynamicContent({ townName, townSlug, province = 'Gau
   }, [townName]);
 
   const townUrl = `${SITE_URL}/towns/${townSlug}`;
-  const metaDesc = description || `${townName} local news, events, businesses and things to do. Your complete guide to ${townName} in the Vaal Triangle, South Africa.`;
-  const keywords = `${townName}, ${townName} news, events in ${townName}, ${townName} businesses, things to do ${townName}, Vaal Triangle`;
+  const metaDesc = description || `Find local businesses in ${townName}: plumbers, electricians, mechanics, salons and more. The ${townName} business directory on Vaal Hub.`;
+  const keywords = `${townName} businesses, ${townName} business directory, plumber ${townName}, electrician ${townName}, Vaal Triangle`;
 
   return (
     <>
       {/* SEO metadata */}
       <Helmet>
-        <title>{townName} - News, Events & Local Guide | VaalHub</title>
+        <title>{townName} Business Directory | VaalHub</title>
         <meta name="description" content={metaDesc} />
         <meta name="keywords" content={keywords} />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={townUrl} />
         <meta property="og:type" content="website" />
         <meta property="og:url" content={townUrl} />
-        <meta property="og:title" content={`${townName} - News, Events & Local Guide | VaalHub`} />
+        <meta property="og:title" content={`${townName} Business Directory | VaalHub`} />
         <meta property="og:description" content={metaDesc} />
         <meta property="og:site_name" content="VaalHub" />
         <meta property="og:locale" content="en_ZA" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${townName} - News, Events & Local Guide | VaalHub`} />
+        <meta name="twitter:title" content={`${townName} Business Directory | VaalHub`} />
         <meta name="twitter:description" content={metaDesc} />
         <script type="application/ld+json">{JSON.stringify({
           '@context': 'https://schema.org',
@@ -182,35 +177,17 @@ export default function TownDynamicContent({ townName, townSlug, province = 'Gau
               )}
             </div>
 
-            {/* Upcoming Events */}
+            {/* Popular services in this town */}
             <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Upcoming Events in {townName}</h2>
-              {loading ? (
-                <div className="animate-pulse space-y-3">
-                  {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-200 rounded-lg" />)}
-                </div>
-              ) : events.length > 0 ? (
-                <div className="space-y-3">
-                  {events.map(event => (
-                    <Link
-                      key={event.event_id}
-                      to={`/events/${event.event_id}/${slugify(event.title)}`}
-                      className="block bg-white rounded-lg border border-gray-100 p-3 hover:border-vaal-orange-300 hover:shadow-sm transition-all"
-                    >
-                      <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-1">{event.title}</h3>
-                      <div className="flex items-center gap-2 text-xs text-gray-400">
-                        <span>{formatDate(event.date_start)}</span>
-                        {event.category && <span className="px-1.5 py-0.5 bg-vaal-orange-50 text-vaal-orange-600 rounded">{event.category}</span>}
-                      </div>
-                    </Link>
-                  ))}
-                  <Link to={`/events?location=${townName}`} className="block text-sm text-vaal-orange-600 hover:text-vaal-orange-700 font-medium mt-2">
-                    View all {townName} events →
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Popular services in {townName}</h2>
+              <div className="flex flex-wrap gap-2">
+                {POPULAR_SERVICES.map(svc => (
+                  <Link key={svc.slug} to={`/businesses/services/${svc.slug}/${townSlug}`}
+                        className="text-sm px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-vaal-orange-300 text-gray-700">
+                    {svc.label}
                   </Link>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">No upcoming events in {townName}.</p>
-              )}
+                ))}
+              </div>
             </div>
 
             {/* Local Businesses */}

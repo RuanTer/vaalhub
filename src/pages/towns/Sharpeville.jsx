@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Modal from '../../components/ui/Modal';
 import { townHistories } from '../../data/townHistories';
 import TownDynamicContent from '../../components/TownDynamicContent';
+import TownBusinessStrip from '../../components/TownBusinessStrip';
 
 const Sharpeville = () => {
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
@@ -41,6 +42,8 @@ const Sharpeville = () => {
           </div>
         </div>
       </div>
+
+      <TownBusinessStrip townName="Sharpeville" townSlug="sharpeville" />
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

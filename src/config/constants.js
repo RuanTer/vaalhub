@@ -64,3 +64,56 @@ export const TOWNS = [
     shortDesc: 'Home of Sasol petrochemical industry'
   },
 ];
+
+// Shown in the menu and on the homepage. Slugs must exist in pages/ServiceLanding.jsx
+export const POPULAR_SERVICES = [
+  { slug: 'plumber', label: 'Plumbers', icon: '🔧' },
+  { slug: 'electrician', label: 'Electricians', icon: '⚡' },
+  { slug: 'solar', label: 'Solar installers', icon: '☀️' },
+  { slug: 'mechanic', label: 'Mechanics', icon: '🚗' },
+  { slug: 'garden-service', label: 'Garden services', icon: '🌿' },
+  { slug: 'cleaning', label: 'Cleaning', icon: '🧽' },
+  { slug: 'security', label: 'Security', icon: '🛡️' },
+  { slug: 'building', label: 'Builders', icon: '🧱' },
+  { slug: 'hair-salon', label: 'Hair salons', icon: '💇' },
+  { slug: 'dentist', label: 'Dentists', icon: '🦷' },
+  { slug: 'attorney', label: 'Attorneys', icon: '⚖️' },
+  { slug: 'accountant', label: 'Accountants', icon: '📊' },
+];
+
+// Listing packages shown on /advertise. Change prices here in one place.
+export const PACKAGES = [
+  {
+    id: 'free',
+    name: 'Free listing',
+    price: 'R0',
+    period: '',
+    features: ['Your business in the directory', 'Shown on your service and town pages', 'Verified badge once claimed', 'Send updates any time'],
+    cta: { label: 'List your business', to: '/add-business' },
+  },
+  {
+    id: 'featured',
+    name: 'Featured',
+    price: 'R199',
+    period: 'per month',
+    highlight: true,
+    features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'WhatsApp and call buttons', 'Monthly report of views, calls and WhatsApp taps'],
+    cta: { label: 'Get featured', package: 'Featured' },
+  },
+  {
+    id: 'growth',
+    name: 'Growth',
+    price: 'R450',
+    period: 'per month',
+    features: ['Everything in Featured', 'Google Business Profile set up and kept current', 'Help getting more Google reviews', 'WhatsApp enquiry flow for your business'],
+    cta: { label: 'Talk to us', package: 'Growth' },
+  },
+  {
+    id: 'sponsor',
+    name: 'Sponsor',
+    price: 'Quote',
+    period: '',
+    features: ['Sponsor banner across the site', 'Sponsored article about your business', 'Mention in the Vaal Hub newsletter'],
+    cta: { label: 'Ask for a quote', package: 'Sponsor' },
+  },
+];

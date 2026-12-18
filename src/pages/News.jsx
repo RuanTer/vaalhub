@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { buildPageMeta, buildItemListMeta } from '../hooks/useSEO';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import NewsletterSignupBar from '../components/ui/NewsletterSignupBar';
+import { staticFetch } from '../lib/staticApi';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const PAGE_SIZE = 20;
 
 const areas      = ['Vereeniging', 'Vanderbijlpark', 'Meyerton', 'Sasolburg', 'Sharpeville', 'Vaal Triangle'];
@@ -108,7 +108,7 @@ export default function News() {
       if (currentFilters.category) params.append('category', currentFilters.category);
       if (currentFilters.search)   params.append('search',   currentFilters.search);
 
-      const res = await fetch(`${API_URL}/api/news?${params}`);
+      const res = await staticFetch(`/api/news?${params}`);
       if (!res.ok) throw new Error('Failed to fetch news');
       const data = await res.json();
 

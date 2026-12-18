@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { submitForm } from '../lib/forms';
 
 export default function ClaimBusiness() {
   const [searchParams] = useSearchParams();
@@ -62,25 +62,22 @@ export default function ClaimBusiness() {
     setMessage('');
 
     try {
-      const res = await fetch(`${API_URL}/api/claims/submit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          business_id: parseInt(businessId, 10),
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          role: formData.role,
-        }),
+      const data = await submitForm('claim_request', {
+        business_id: businessId,
+        business_name: businessName,
+        owner_name: formData.name,
+        owner_email: formData.email,
+        owner_phone: formData.phone,
+        role: formData.role,
+        verify_method: 'Phone call to the number on the listing',
+        hp_field: formData.hp_field || '',
       });
 
-      const data = await res.json();
-
-      if (res.ok) {
+      if (data.success !== false) {
         setStatus('success');
       } else {
         setStatus('error');
-        setMessage(data.error || 'Something went wrong. Please try again.');
+        setMessage(data.message || 'Something went wrong. Please try again.');
       }
     } catch {
       setStatus('error');
@@ -99,15 +96,14 @@ export default function ClaimBusiness() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Check your email!</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Claim received</h2>
             <p className="text-gray-600 mb-4">
-              We've sent a verification link to{' '}
-              <span className="font-semibold">{formData.email}</span>.
+              Thank you. We'll confirm that you own <span className="font-semibold">{businessName}</span>{' '}
+              with a quick call or WhatsApp to the number on the listing.
             </p>
             <p className="text-gray-500 text-sm mb-8">
-              Click the link in the email to confirm your address and submit your claim for review.
-              Once verified, our team will review your claim and you'll receive login credentials
-              for your business portal within 1–2 business days.
+              Once confirmed, your listing gets the verified badge, usually within 1 to 2 business days.
+              You can send changes to your listing any time from the "Update details" button on your page.
             </p>
             <Link
               to="/businesses"
@@ -161,6 +157,9 @@ export default function ClaimBusiness() {
         {/* Form card */}
         <div className="bg-white rounded-2xl shadow-md p-8">
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Hidden spam trap: people never see or fill this */}
+            <input type="text" name="hp_field" value={formData.hp_field || ''} onChange={handleChange}
+                   className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
             {/* Full name */}
             <div>

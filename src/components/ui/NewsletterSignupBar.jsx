@@ -60,7 +60,7 @@ export default function NewsletterSignupBar() {
               You're in!
             </p>
             <p className="text-orange-100 text-sm max-w-xs">
-              Welcome to the VaalHub community. Local news, straight to your inbox.
+              Welcome to Vaal Hub. New businesses and local deals, straight to your inbox.
             </p>
           </div>
         ) : (
@@ -91,10 +91,10 @@ export default function NewsletterSignupBar() {
 
               <div>
                 <h3 className="text-white font-bold text-lg leading-snug">
-                  Stay informed. Get local news delivered.
+                  New Vaal businesses and deals, in your inbox.
                 </h3>
                 <p className="text-orange-100 text-sm mt-1 leading-relaxed">
-                  Join thousands of Vaal Triangle residents who read VaalHub first.
+                  One short email when something worth knowing opens near you.
                 </p>
               </div>
             </div>

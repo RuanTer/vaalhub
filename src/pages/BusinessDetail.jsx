@@ -2,8 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildBusinessMeta } from '../hooks/useSEO';
+import { staticFetch } from '../lib/staticApi';
+import { trackBusinessAction, whatsappLink } from '../lib/track';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const SITE_URL = 'https://vaalhub.co.za';
 
 function slugify(name = '') {
@@ -141,14 +142,12 @@ export default function BusinessDetail() {
   const [promoZoomed, setPromoZoomed] = useState(false);
 
   useEffect(() => {
-    if (!id) { setError('No business specified.'); setLoading(false); return; }
-    setLoading(true);
-    fetch(`${API_URL}/api/businesses/${id}`)
+    staticFetch(`/api/businesses/${id}`)
       .then(r => {
         if (!r.ok) throw new Error(r.status === 404 ? 'Business not found.' : 'Failed to load.');
         return r.json();
       })
-      .then(data => { setBusiness(data); setLoading(false); })
+      .then(data => { setBusiness(data); setLoading(false); trackBusinessAction('business_view', data); })
       .catch(e => { setError(e.message); setLoading(false); });
   }, [id]);
 
@@ -180,10 +179,11 @@ export default function BusinessDetail() {
   const resolveMediaUrl = (url) => {
     if (!url) return null;
     if (url.startsWith('http')) return url;
-    if (url.startsWith('/api/')) return `${API_URL}${url}`;
+    if (url.startsWith('/api/')) return null;
     return `${SITE_URL}${url}`;
   };
   const logoSrc = resolveMediaUrl(business.logo_url);
+  const waLink = whatsappLink(business.phone, `Hi ${name}, I found you on Vaal Hub.`);
   const promoSrc = resolveMediaUrl(business.promo_image);
 
   return (
@@ -332,8 +332,32 @@ export default function BusinessDetail() {
             </div>
           )}
 
+          {/* ── Quick contact bar (calls, WhatsApp, website) ───────── */}
+          {(business.phone || waLink || business.website) && (
+            <div className="flex flex-wrap gap-3 mb-6">
+              {business.phone && (
+                <a href={`tel:${business.phone}`} onClick={() => trackBusinessAction('business_phone_click', business)}
+                   className="flex-1 min-w-[140px] text-center px-5 py-3 bg-vaal-orange-500 hover:bg-vaal-orange-600 text-white font-semibold rounded-xl transition-colors">
+                  Call now
+                </a>
+              )}
+              {waLink && (
+                <a href={waLink} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessAction('business_whatsapp_click', business)}
+                   className="flex-1 min-w-[140px] text-center px-5 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition-colors">
+                  WhatsApp
+                </a>
+              )}
+              {business.website && (
+                <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessAction('business_website_click', business)}
+                   className="flex-1 min-w-[140px] text-center px-5 py-3 bg-white border border-gray-200 hover:border-vaal-orange-300 text-gray-800 font-semibold rounded-xl transition-colors">
+                  Visit website
+                </a>
+              )}
+            </div>
+          )}
+
           {/* ── Documents & Downloads ───────────────────────────────── */}
-          {business.pdf_filename && (
+          {business.pdf_url && (
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-6">
               <div className="px-6 py-4 flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -351,7 +375,8 @@ export default function BusinessDetail() {
                   </div>
                 </div>
                 <a
-                  href={`${API_URL}/api/businesses/${business.business_id}/pdf`}
+                  href={business.pdf_url}
+                  onClick={() => trackBusinessAction('business_pdf_click', business)}
                   download
                   target="_blank"
                   rel="noopener noreferrer"
@@ -383,7 +408,7 @@ export default function BusinessDetail() {
                     </span>
                     <div>
                       <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Phone</p>
-                      <a href={`tel:${business.phone}`} className="text-gray-800 font-medium hover:text-vaal-orange-500 transition">
+                      <a href={`tel:${business.phone}`} onClick={() => trackBusinessAction('business_phone_click', business)} className="text-gray-800 font-medium hover:text-vaal-orange-500 transition">
                         {business.phone}
                       </a>
                     </div>
@@ -397,7 +422,7 @@ export default function BusinessDetail() {
                     </span>
                     <div>
                       <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Email</p>
-                      <a href={`mailto:${business.email}`} className="text-gray-800 font-medium hover:text-vaal-orange-500 transition break-all">
+                      <a href={`mailto:${business.email}`} onClick={() => trackBusinessAction('business_email_click', business)} className="text-gray-800 font-medium hover:text-vaal-orange-500 transition break-all">
                         {business.email}
                       </a>
                     </div>
@@ -411,7 +436,7 @@ export default function BusinessDetail() {
                     </span>
                     <div>
                       <p className="text-xs text-gray-400 uppercase tracking-wide font-medium">Website</p>
-                      <a href={business.website} target="_blank" rel="noopener noreferrer"
+                      <a href={business.website} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessAction('business_website_click', business)}
                          className="text-vaal-orange-500 font-medium hover:text-vaal-orange-600 transition break-all">
                         {business.website.replace(/^https?:\/\//, '')}
                       </a>
@@ -527,18 +552,30 @@ export default function BusinessDetail() {
                 )}
               </div>
 
-              {/* Claim CTA */}
-              {business.is_verified !== 1 && (
-                <div className="mt-6 pt-4 border-t border-gray-100">
-                  <p className="text-sm text-gray-500 mb-2">Is this your business?</p>
+              {/* Owner actions: claim, update details, get featured */}
+              <div className="mt-6 pt-4 border-t border-gray-100">
+                <p className="text-sm text-gray-500 mb-2">Is this your business?</p>
+                <div className="flex flex-wrap gap-2">
+                  {business.is_verified !== 1 && (
+                    <Link
+                      to={`/claim-business?id=${business.business_id}&name=${encodeURIComponent(name)}`}
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-vaal-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-vaal-orange-600 transition">
+                      <TagIcon />
+                      Claim free listing
+                    </Link>
+                  )}
                   <Link
-                    to={`/claim-business?id=${business.business_id}&name=${encodeURIComponent(name)}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-vaal-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-vaal-orange-600 transition">
-                    <TagIcon />
-                    Claim &amp; Verify
+                    to={`/update-listing?id=${business.business_id}&name=${encodeURIComponent(name)}`}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:border-vaal-orange-300 transition">
+                    Update details
+                  </Link>
+                  <Link
+                    to="/advertise"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 text-sm font-semibold rounded-lg hover:border-vaal-orange-300 transition">
+                    Get featured
                   </Link>
                 </div>
-              )}
+              </div>
             </div>
           </div>
 

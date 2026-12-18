@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useNewsletter } from '../../hooks/useNewsletter';
-import { TOWNS, TIMING } from '../../config/constants';
+import { TOWNS, TIMING, POPULAR_SERVICES } from '../../config/constants';
 import { LIMITS } from '../../config/constants';
 
 const Header = () => {
@@ -10,28 +10,27 @@ const Header = () => {
   const { email, setEmail, status, subscribe, isSuccess, reset } = useNewsletter();
 
   const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'News', href: '/news' },
+    { name: 'Find a Business', href: '/businesses' },
     {
-      name: 'Events',
-      href: '/events',
-      submenu: [
-        { name: 'Browse Events', href: '/events' },
-        { name: '+ Add Your Event', href: '/add-event' },
-      ],
-    },
-    {
-      name: 'Businesses',
-      href: '/businesses',
-      submenu: [
-        { name: 'Browse Businesses', href: '/businesses' },
-        { name: '+ Add Your Business', href: '/add-business' },
-      ],
+      name: 'Services',
+      href: '/services',
+      submenu: POPULAR_SERVICES.map(s => ({ name: s.label, href: `/businesses/services/${s.slug}` }))
+        .concat([{ name: 'All services →', href: '/services' }]),
     },
     { name: 'Towns', href: '/towns', submenu: TOWNS.map(town => ({
       name: town.name,
       href: town.path,
-    }))},
+    })) },
+    {
+      name: 'For Business Owners',
+      href: '/advertise',
+      submenu: [
+        { name: '+ List your business (free)', href: '/add-business' },
+        { name: 'Claim your listing', href: '/claim-business' },
+        { name: 'Update your details', href: '/update-listing' },
+        { name: 'Get featured', href: '/advertise' },
+      ],
+    },
   ];
 
   // Auto-close modal on success
@@ -57,7 +56,7 @@ const Header = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center text-sm">
             <div className="flex items-center space-x-4">
-              <span>Vaal Triangle, Gauteng</span>
+              <span className="hidden sm:inline">Vaal Triangle, Gauteng</span>
               <span className="hidden md:inline">|</span>
               <span className="hidden md:inline">{new Date().toLocaleDateString('en-ZA', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
             </div>
@@ -68,7 +67,7 @@ const Header = () => {
               >
                 Subscribe
               </button>
-              <Link to="/advertise" className="text-vaal-orange-500 hover:text-vaal-orange-400 font-medium">Advertise</Link>
+              <Link to="/add-business" className="text-vaal-orange-500 hover:text-vaal-orange-400 font-medium">List your business free</Link>
             </div>
           </div>
         </div>
@@ -195,7 +194,7 @@ const Header = () => {
             </button>
 
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Subscribe to VaalHub</h2>
-            <p className="text-gray-600 mb-4">Stay updated with the latest news, events, and stories from the Vaal Triangle.</p>
+            <p className="text-gray-600 mb-4">Hear about new Vaal businesses and local deals first.</p>
 
             {/* Share on Facebook */}
             <div className="flex justify-center mb-5">

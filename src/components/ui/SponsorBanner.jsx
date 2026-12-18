@@ -5,8 +5,8 @@
  */
 
 import { useState, useEffect } from 'react';
+import { staticFetch } from '../../lib/staticApi';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export default function SponsorBanner() {
   const [sponsors, setSponsors] = useState([]);
@@ -14,7 +14,7 @@ export default function SponsorBanner() {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/api/sponsors`)
+    staticFetch(`/api/sponsors`)
       .then((r) => r.json())
       .then((d) => {
         if (d.success && d.data.length > 0) setSponsors(d.data);

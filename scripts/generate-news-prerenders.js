@@ -21,10 +21,10 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { loadData } from './load-data.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const API_URL  = process.env.API_URL  || 'https://vaalhub-api-production.up.railway.app';
 const SITE_URL = process.env.SITE_URL || 'https://vaalhub.co.za';
 const OUT_DIR  = resolve(__dirname, '..', 'public', 'news');
 const DEFAULT_IMAGE = `${SITE_URL}/vaalhub-logo.png`;
@@ -145,35 +145,12 @@ ${article.category ? `  <meta property="article:section" content="${escapeHtml(a
 // ── Fetch all articles ───────────────────────────────────────────────────────
 
 async function fetchAllArticles() {
-  const articles = [];
-  let page = 1;
-  const limit = 100;
-
-  while (true) {
-    const url = `${API_URL}/api/news?status=published&limit=${limit}&offset=${(page - 1) * limit}`;
-    console.log(`  Fetching page ${page}: ${url}`);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`API returned ${res.status} for ${url}`);
-    const data = await res.json();
-
-    const items = Array.isArray(data) ? data : (data.articles || data.news || data.items || []);
-    if (!items.length) break;
-
-    articles.push(...items);
-    console.log(`  Got ${items.length} articles (total so far: ${articles.length})`);
-
-    if (items.length < limit) break;
-    page++;
-  }
-
-  return articles;
+  // Reads public/data/news.json (written by export_static_data.py)
+  return loadData('news');
 }
-
-// ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
   console.log(`\n📰 News Pre-render Generator`);
-  console.log(`   API:  ${API_URL}`);
   console.log(`   Site: ${SITE_URL}`);
   console.log(`   Out:  ${OUT_DIR}\n`);
 

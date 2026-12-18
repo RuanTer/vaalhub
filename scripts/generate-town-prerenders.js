@@ -37,7 +37,7 @@ const TOWNS = [
     slug: 'vereeniging',
     name: 'Vereeniging',
     province: 'Gauteng',
-    description: 'Vereeniging local news, events, businesses and things to do. Your complete guide to life in Vereeniging, Vaal Triangle, South Africa.',
+    description: 'Find local businesses in Vereeniging: plumbers, electricians, mechanics, salons and more. The Vereeniging business directory on Vaal Hub.',
     keywords: 'Vereeniging, Vereeniging news, events in Vereeniging, Vereeniging businesses, things to do Vereeniging, Three Rivers, Vaal Triangle',
     geo: { lat: -26.6731, lng: 27.9263 },
   },
@@ -45,7 +45,7 @@ const TOWNS = [
     slug: 'vanderbijlpark',
     name: 'Vanderbijlpark',
     province: 'Gauteng',
-    description: 'Vanderbijlpark local news, events, businesses and things to do. Your complete guide to life in Vanderbijlpark, Vaal Triangle, South Africa.',
+    description: 'Find local businesses in Vanderbijlpark: plumbers, electricians, mechanics, salons and more. The Vanderbijlpark business directory on Vaal Hub.',
     keywords: 'Vanderbijlpark, Vanderbijlpark news, events in Vanderbijlpark, Vanderbijlpark businesses, things to do Vanderbijlpark, VDP, Vaal Triangle',
     geo: { lat: -26.7113, lng: 27.8380 },
   },
@@ -53,7 +53,7 @@ const TOWNS = [
     slug: 'meyerton',
     name: 'Meyerton',
     province: 'Gauteng',
-    description: 'Meyerton local news, events, businesses and things to do. Your complete guide to life in Meyerton, Midvaal, Vaal Triangle, South Africa.',
+    description: 'Find local businesses in Meyerton: plumbers, electricians, mechanics, salons and more. The Meyerton business directory on Vaal Hub.',
     keywords: 'Meyerton, Meyerton news, events in Meyerton, Meyerton businesses, things to do Meyerton, Midvaal, Vaal Triangle',
     geo: { lat: -26.5559, lng: 28.0045 },
   },
@@ -61,7 +61,7 @@ const TOWNS = [
     slug: 'sasolburg',
     name: 'Sasolburg',
     province: 'Free State',
-    description: 'Sasolburg local news, events, businesses and things to do. Your complete guide to life in Sasolburg, Vaal Triangle, South Africa.',
+    description: 'Find local businesses in Sasolburg: plumbers, electricians, mechanics, salons and more. The Sasolburg business directory on Vaal Hub.',
     keywords: 'Sasolburg, Sasolburg news, events in Sasolburg, Sasolburg businesses, things to do Sasolburg, Vaalpark, Vaal Triangle',
     geo: { lat: -26.8137, lng: 27.8168 },
   },
@@ -69,7 +69,7 @@ const TOWNS = [
     slug: 'sharpeville',
     name: 'Sharpeville',
     province: 'Gauteng',
-    description: 'Sharpeville local news, events, businesses and things to do. Your complete guide to life in Sharpeville, Vaal Triangle, South Africa.',
+    description: 'Find local businesses in Sharpeville: plumbers, electricians, mechanics, salons and more. The Sharpeville business directory on Vaal Hub.',
     keywords: 'Sharpeville, Sharpeville news, events in Sharpeville, Sharpeville businesses, things to do Sharpeville, Sharpeville history, Vaal Triangle',
     geo: { lat: -26.6867, lng: 27.8700 },
   },
@@ -78,7 +78,7 @@ const TOWNS = [
 // ── HTML generator ────────────────────────────────────────────────────────────
 
 function generateHtml(town) {
-  const title = escapeHtml(`${town.name} - News, Events & Local Guide | VaalHub`);
+  const title = escapeHtml(`${town.name} Business Directory | VaalHub`);
   const description = escapeHtml(town.description);
   const townUrl = `${SITE_URL}/towns/${town.slug}`;
 
@@ -159,7 +159,7 @@ function generateHtml(town) {
   <script type="application/ld+json">${JSON.stringify(webPageSchema)}</script>
 </head>
 <body>
-  <h1>${escapeHtml(town.name)} - News, Events & Local Guide</h1>
+  <h1>${escapeHtml(town.name)} Business Directory</h1>
   <p>${description}</p>
 </body>
 </html>`;

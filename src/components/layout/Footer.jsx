@@ -17,7 +17,7 @@ const Footer = () => {
               <span className="text-vaal-orange-500">Hub</span>
             </h3>
             <p className="text-sm mb-4">
-              Your trusted source for local news, events, and business information across the Vaal Triangle.
+              The Vaal Triangle's local business directory. Find trusted businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.
             </p>
             <div className="flex space-x-4">
               <a href="https://www.facebook.com/profile.php?id=61587360156408" target="_blank" rel="noopener noreferrer" className="hover:text-vaal-orange-400 transition-colors">
@@ -29,16 +29,16 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Business links */}
           <div>
-            <h3 className="text-white text-lg font-bold mb-4">Quick Links</h3>
+            <h3 className="text-white text-lg font-bold mb-4">For Business Owners</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link to="/about" className="hover:text-vaal-orange-400 transition-colors">About Us</Link></li>
-              <li><Link to="/contact" className="hover:text-vaal-orange-400 transition-colors">Contact Us</Link></li>
-              <li><Link to="/advertise" className="hover:text-vaal-orange-400 transition-colors">Advertise With Us</Link></li>
-              <li><Link to="/contact" className="hover:text-vaal-orange-400 transition-colors">Submit News</Link></li>
-              <li><Link to="/events" className="hover:text-vaal-orange-400 transition-colors">Events Calendar</Link></li>
-              <li><Link to="/add-event" className="hover:text-vaal-orange-400 transition-colors">Add Your Event</Link></li>
+              <li><Link to="/add-business" className="hover:text-vaal-orange-400 transition-colors">List your business free</Link></li>
+              <li><Link to="/claim-business" className="hover:text-vaal-orange-400 transition-colors">Claim your listing</Link></li>
+              <li><Link to="/update-listing" className="hover:text-vaal-orange-400 transition-colors">Update your details</Link></li>
+              <li><Link to="/advertise" className="hover:text-vaal-orange-400 transition-colors">Get featured</Link></li>
+              <li><Link to="/news" className="hover:text-vaal-orange-400 transition-colors">Business news</Link></li>
+              <li><Link to="/contact" className="hover:text-vaal-orange-400 transition-colors">Contact us</Link></li>
             </ul>
           </div>
 
@@ -59,7 +59,7 @@ const Footer = () => {
           {/* Newsletter */}
           <div>
             <h3 className="text-white text-lg font-bold mb-4">Stay Updated</h3>
-            <p className="text-sm mb-4">Get the latest news and events delivered to your inbox.</p>
+            <p className="text-sm mb-4">New businesses and local deals in your inbox.</p>
             <form onSubmit={subscribe} className="space-y-2">
               <input
                 type="email"

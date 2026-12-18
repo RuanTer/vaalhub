@@ -626,14 +626,14 @@ export function buildServiceMeta({ service, location, businesses = [] }) {
 export function buildPageMeta({ title, description, path, image, keywords }) {
   const fullTitle = title
     ? `${title} | VaalHub`
-    : 'VaalHub - Local News, Events & Business | Vaal Triangle';
+    : 'VaalHub - Vaal Triangle Business Directory';
   const desc =
     description ||
-    'Your trusted source for local news, events, and business information across the Vaal Triangle. Covering Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.';
+    'Find trusted local businesses across the Vaal Triangle: Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.';
   const url = `${SITE_URL}${path || ''}`;
   const img = image || DEFAULT_IMAGE;
   const kw = keywords ||
-    'Vaal Triangle, Vereeniging, Vanderbijlpark, Meyerton, Sasolburg, Sharpeville, local news, events, businesses, VaalHub';
+    'Vaal Triangle, Vereeniging, Vanderbijlpark, Meyerton, Sasolburg, Sharpeville, local businesses, business directory, VaalHub';
 
   return [
     e('title', { key: 'title' }, fullTitle),

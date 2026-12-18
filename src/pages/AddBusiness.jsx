@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { executeRecaptcha } from '../utils/recaptcha';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+import { submitForm } from '../lib/forms';
 
 const CATEGORIES = [
   'Restaurant', 'Retail', 'Service', 'Healthcare', 'Entertainment',
@@ -84,8 +84,8 @@ export default function AddBusiness() {
   const handlePdfChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('PDF must be under 5 MB.');
+    if (file.size > 3 * 1024 * 1024) {
+      setErrorMsg('PDF must be under 3 MB.');
       return;
     }
     setPdf(file);
@@ -134,41 +134,27 @@ export default function AddBusiness() {
     };
 
     try {
-      const formData = new FormData();
-      formData.append('submitter_name', form.name);
-      formData.append('submitter_email', form.email);
-      formData.append('submitter_phone', form.phone);
-      formData.append('business_name', form.businessName);
-      formData.append('category', form.category);
-      formData.append('location', form.location);
-      formData.append('description', form.description);
-      formData.append('website', normalizeUrl(form.website));
-      formData.append('facebook', normalizeUrl(form.facebook));
-      formData.append('instagram', normalizeUrl(form.instagram));
-      formData.append('recaptcha_token', token || '');
+      const data = await submitForm('business_submission', {
+        submitter_name: form.name,
+        submitter_email: form.email,
+        submitter_phone: form.phone,
+        business_name: form.businessName,
+        category: form.category,
+        location: form.location,
+        description: form.description,
+        website: normalizeUrl(form.website),
+        facebook: normalizeUrl(form.facebook),
+        instagram: normalizeUrl(form.instagram),
+        tags: selectedTags.join(','),
+        recaptchaToken: token || '',
+      }, [logo, pdf, ...photos]);
 
-      if (selectedTags.length > 0) {
-        formData.append('tags', selectedTags.join(','));
-      }
-
-      if (logo) formData.append('logo', logo);
-      if (pdf) formData.append('pdf', pdf);
-      for (const photo of photos) {
-        formData.append('photos', photo);
-      }
-
-      const res = await fetch(`${API_URL}/api/businesses/submit`, {
-        method: 'POST',
-        body: formData,
-      });
-      const data = await res.json();
-
-      if (res.ok) {
+      if (data.success !== false) {
         setStatus('success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setStatus('error');
-        setErrorMsg(data.error || 'Something went wrong. Please try again.');
+        setErrorMsg(data.message || 'Something went wrong. Please try again.');
       }
     } catch {
       setStatus('error');
@@ -536,7 +522,7 @@ export default function AddBusiness() {
                       </div>
                     )}
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">Menu, pricelist, or brochure. Max 5 MB.</p>
+                  <p className="text-xs text-gray-400 mt-1">Menu, pricelist, or brochure. Max 3 MB.</p>
                 </div>
 
                 {/* Photos */}

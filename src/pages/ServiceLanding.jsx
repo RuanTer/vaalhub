@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import React from 'react';
 import NewsletterSignupBar from '../components/ui/NewsletterSignupBar';
 import SponsorBanner from '../components/ui/SponsorBanner';
+import { staticFetch } from '../lib/staticApi';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const SITE_URL = 'https://vaalhub.co.za';
 const SITE_NAME = 'VaalHub';
 const DEFAULT_IMAGE = `${SITE_URL}/vaalhub-logo.png`;
@@ -15,7 +15,7 @@ const e = React.createElement;
 
 // ── Service & location data ──────────────────────────────────────────────────
 
-const SERVICE_PAGES = [
+export const SERVICE_PAGES = [
   { slug: 'plumber', label: 'Plumber', category: 'Construction', searchTag: 'plumber' },
   { slug: 'plumbing', label: 'Plumbing Services', category: 'Construction', searchTag: 'plumbing' },
   { slug: 'electrician', label: 'Electrician', category: 'Construction', searchTag: 'electrician' },
@@ -150,7 +150,7 @@ export default function ServiceLanding() {
     try {
       const params = new URLSearchParams({ status: 'published', tag: serviceInfo.searchTag });
       if (locationInfo) params.append('location', locationInfo.label);
-      const res = await fetch(`${API_URL}/api/businesses?${params}`);
+      const res = await staticFetch(`/api/businesses?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
       const raw = Array.isArray(data) ? data : (data.data || data.businesses || []);

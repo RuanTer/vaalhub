@@ -30,10 +30,10 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { loadData } from './load-data.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-const API_URL  = process.env.API_URL  || 'https://vaalhub-api-production.up.railway.app';
 const SITE_URL = process.env.SITE_URL || 'https://vaalhub.co.za';
 const OUT_DIR  = resolve(__dirname, '..', 'public', 'businesses');
 const DEFAULT_IMAGE = `${SITE_URL}/vaalhub-logo.png`;
@@ -236,34 +236,13 @@ function generateHtml(biz) {
 // ── Fetch all businesses ──────────────────────────────────────────────────────
 
 async function fetchAllBusinesses() {
-  const businesses = [];
-  let page = 1;
-  const limit = 100;
-
-  while (true) {
-    const url = `${API_URL}/api/businesses?status=published&limit=${limit}&offset=${(page - 1) * limit}`;
-    console.log(`  Fetching page ${page}: ${url}`);
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`API returned ${res.status} for ${url}`);
-    const data = await res.json();
-
-    const items = Array.isArray(data) ? data : (data.businesses || data.items || []);
-    if (!items.length) break;
-
-    businesses.push(...items);
-    console.log(`  Got ${items.length} businesses (total so far: ${businesses.length})`);
-
-    if (items.length < limit) break;
-    page++;
-  }
-
-  return businesses;
+  // Reads public/data/businesses.json (written by export_static_data.py)
+  return loadData('businesses');
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
-  console.log(`\n📍 API:  ${API_URL}`);
   console.log(`🌐 Site: ${SITE_URL}`);
   console.log(`📁 Out:  ${OUT_DIR}\n`);
 
