@@ -1,0 +1,13 @@
+{
+  "name": "VaalHub",
+  "short_name": "VaalHub",
+  "description": "Vaal Triangle business directory",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5f2",
+  "theme_color": "#ea580c",
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/favicon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
