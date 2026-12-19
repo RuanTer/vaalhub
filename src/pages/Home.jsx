@@ -16,12 +16,10 @@ export default function Home() {
   const [town, setTown] = useState('');
   const [stats, setStats] = useState(null);
   const [newest, setNewest] = useState([]);
-  const [news, setNews] = useState([]);
 
   useEffect(() => {
     staticFetch('/api/stats').then((r) => r.json()).then(setStats).catch(() => {});
     staticFetch('/api/businesses/new?limit=6').then((r) => r.json()).then((d) => setNewest(d.data || [])).catch(() => {});
-    staticFetch('/api/news?limit=3').then((r) => r.json()).then((d) => setNews(d.data || [])).catch(() => {});
   }, []);
 
   const search = (e) => {
@@ -166,25 +164,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Business news, only when there is some */}
-      {news.length > 0 && (
-        <section className="container-page py-7">
-          <div className="flex items-end justify-between">
-            <h2 className="section-title">Local business news</h2>
-            <Link to="/news" className="link-more">More <ChevronRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-3">
-            {news.map((n) => (
-              <Link key={n.news_id} to={`/news/${n.slug || n.news_id}`} className="card block p-4 hover:shadow-lift">
-                <p className="text-xs font-medium text-ink-muted">{n.area || 'Vaal Triangle'}{n.publish_date ? `, ${String(n.publish_date).slice(0, 10)}` : ''}</p>
-                <h3 className="mt-1 text-[15px] font-semibold leading-snug line-clamp-2">{n.headline}</h3>
-                {n.summary && <p className="mt-1.5 text-[13px] text-ink-muted line-clamp-2">{n.summary}</p>}
-                <span className="link-more mt-2">Read <ArrowRight className="h-4 w-4" /></span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
     </>
   );
 }

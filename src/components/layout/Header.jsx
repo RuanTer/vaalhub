@@ -137,7 +137,6 @@ export default function Header() {
               </ul>
             </section>
             <section className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm font-medium text-ink-muted">
-              <Link to="/news">Business news</Link>
               <Link to="/subscribe">Newsletter</Link>
               <Link to="/contact">Contact</Link>
             </section>

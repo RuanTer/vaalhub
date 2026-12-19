@@ -40,7 +40,6 @@ const pages = [
     '<h1>Get featured on VaalHub</h1><p>Be the first business people see in your service and town.</p><p><a href="/add-business">Or list your business free</a></p>'],
   ['/contact', 'Contact VaalHub', 'Contact the VaalHub team about your listing, advertising or anything else.', '<h1>Contact VaalHub</h1>'],
   ['/subscribe', 'Newsletter: New Vaal Businesses and Deals | VaalHub', 'One short email when new businesses and deals open near you in the Vaal Triangle.', '<h1>VaalHub newsletter</h1>'],
-  ['/news', 'Vaal Triangle Business News | VaalHub', 'Local business news from across the Vaal Triangle.', '<h1>Vaal Triangle business news</h1>'],
   ['/privacy', 'Privacy Policy | VaalHub', 'How VaalHub handles your information.', '<h1>Privacy policy</h1>'],
   ['/terms', 'Terms of Use | VaalHub', 'The terms for using VaalHub.', '<h1>Terms of use</h1>'],
 ];

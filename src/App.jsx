@@ -9,8 +9,6 @@ const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
 // Pages
 import Home from './pages/Home';
-const News = lazy(() => import('./pages/News'));
-const NewsDetail = lazy(() => import('./pages/NewsDetail'));
 import Businesses from './pages/Businesses';
 const ClaimBusiness = lazy(() => import('./pages/ClaimBusiness'));
 const AddBusiness = lazy(() => import('./pages/AddBusiness'));
@@ -76,8 +74,7 @@ function AppInner() {
         <Route path="/advertise" element={<Advertise />} />
 
         {/* Business news (small, in the footer) */}
-        <Route path="/news" element={<News />} />
-        <Route path="/news/:slug" element={<NewsDetail />} />
+        <Route path="/news/*" element={<Navigate to="/businesses" replace />} />
 
         {/* Info */}
         <Route path="/contact" element={<Contact />} />
