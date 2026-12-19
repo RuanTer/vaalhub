@@ -42,7 +42,7 @@ export default function BusinessSheet({ biz, onClose }) {
   if (!biz) return null;
   const img = businessImage(biz);
   const tel = telLink(biz.phone);
-  const wa = whatsappLink(biz.phone, `Hi ${biz.business_name}, I found you on Vaal Hub.`);
+  const wa = whatsappLink(biz.whatsapp || biz.phone, `Hi ${biz.business_name}, I found you on Vaal Hub.`);
   const site = websiteUrl(biz.website);
   const hours = openingHours(biz);
   const tags = tagList(biz, 8);

@@ -11,6 +11,7 @@
  */
 
 import { serviceMatch } from './serviceMatch';
+import { searchBusinesses } from './search';
 import { SERVICE_MAP } from '../config/services';
 
 const cache = {};
@@ -51,28 +52,29 @@ function filterBusinesses(all, p) {
   const location = p.get('location');
   const category = p.get('category');
   const tag = lc(p.get('tag')).trim();
-  const search = lc(p.get('search')).trim();
+  const search = String(p.get('search') || '').trim();
   const service = SERVICE_MAP[p.get('service')];
   const verified = ['1', 'true', 'yes'].includes(lc(p.get('verified')));
+  const hasTag = (b) => lc(b.tags).split(',').some((t) => t.trim() === tag);
 
-  let items = all.filter((b) =>
-    (!location || b.location === location) &&
+  const keep = (b) =>
     (!category || b.category === category) &&
-    (!tag || lc(b.tags).includes(tag)) &&
+    (!tag || hasTag(b)) &&
     (!service || serviceMatch(b, service)) &&
-    (!verified || b.is_verified === 1) &&
-    (!search || [b.business_name, b.description, b.tags, b.google_types].some((f) => lc(f).includes(search))));
+    (!verified || b.is_verified === 1);
 
   if (search) {
-    const rank = (b) =>
-      lc(b.business_name).includes(search) ? 0 : lc(b.tags).includes(search) ? 1 : lc(b.description).includes(search) ? 2 : 3;
-    items = [...items].sort((a, b) => rank(a) - rank(b) || lc(a.business_name).localeCompare(lc(b.business_name)));
-  } else {
-    items = [...items].sort((a, b) =>
-      (b.featured_homepage || 0) - (a.featured_homepage || 0) || lc(a.business_name).localeCompare(lc(b.business_name)));
+    // Ranked search: see lib/search.js. A town typed in the words narrows the results too.
+    const r = searchBusinesses(all, search, { location: location || '' });
+    return { items: r.items.filter(keep), meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened } };
   }
-  return items;
+  const items = all.filter((b) => (!location || b.location === location) && keep(b)).sort((a, b) =>
+    (b.featured_homepage || 0) - (a.featured_homepage || 0) || lc(a.business_name).localeCompare(lc(b.business_name)));
+  return { items, meta: {} };
 }
+
+/** The published listings (cached), for search suggestions. */
+export const loadBusinesses = () => load('businesses');
 
 function businessTags(all) {
   const byCat = {};
@@ -98,7 +100,8 @@ export async function staticFetch(url) {
 
   // ── Businesses ───────────────────────────────────────────────
   if (path === '/api/businesses') {
-    return json(paginate(filterBusinesses(await load('businesses'), p), p));
+    const { items, meta } = filterBusinesses(await load('businesses'), p);
+    return json({ ...paginate(items, p), search: meta });
   }
   if (path === '/api/business-tags') {
     return json(businessTags(await load('businesses')));
@@ -107,8 +110,9 @@ export async function staticFetch(url) {
     const category = p.get('category');
     const limit = Math.min(parseInt(p.get('limit') || 30, 10), 50);
     const location = p.get('location');
+    // Featured businesses listed for the whole Vaal show on every town's page too.
     const items = (await load('businesses')).filter((b) => b.featured_homepage === 1
-      && (!category || b.category === category) && (!location || b.location === location));
+      && (!category || b.category === category) && (!location || b.location === location || b.location === 'Vaal Triangle'));
     return json({ data: items.slice(0, limit), total: Math.min(items.length, limit) });
   }
   if (path === '/api/businesses/new') {

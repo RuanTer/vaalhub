@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { POPULAR_SERVICES } from '../config/constants';
 import { serviceIcon } from '../config/serviceIcons';
 import { staticFetch } from '../lib/staticApi';
 import BusinessCard from './business/BusinessCard';
 import FeaturedStrip from './business/FeaturedStrip';
+import SearchBox from './ui/SearchBox';
+import SponsorBanner from './ui/SponsorBanner';
 
 /** Top of every town page: search the town, pick a service, see well-reviewed businesses. */
 export default function TownBusinessStrip({ townName, townSlug }) {
@@ -28,10 +30,9 @@ export default function TownBusinessStrip({ townName, townSlug }) {
       .catch(() => {});
   }, [townName]);
 
-  const search = (e) => {
-    e.preventDefault();
+  const go = (text) => {
     const p = new URLSearchParams({ location: townName });
-    if (q.trim()) p.set('search', q.trim());
+    if (text) p.set('search', text);
     navigate(`/businesses?${p}`);
   };
 
@@ -44,17 +45,14 @@ export default function TownBusinessStrip({ townName, townSlug }) {
           <p className="mt-1 text-[15px] text-ink-muted">
             {count ? `${count.toLocaleString()} local businesses listed in ${townName}.` : `Local businesses in ${townName}.`}
           </p>
-          <form onSubmit={search} role="search" className="mt-4 max-w-xl">
-            <label htmlFor="town-search" className="sr-only">Search {townName}</label>
-            <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white p-1.5 focus-within:border-vaal-orange-500">
-              <Search className="ml-2.5 h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <input id="town-search" type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)}
-                placeholder={`Search ${townName}`} className="min-w-0 flex-1 bg-transparent py-2.5 text-base focus:outline-none" />
-              <button type="submit" className="btn-primary min-h-[44px] px-4">Search</button>
-            </div>
-          </form>
+          <div className="mt-4 max-w-xl">
+            <SearchBox id="town-search" big button value={q} onChange={setQ} onSubmit={go} location={townName} placeholder={`Search ${townName}`} />
+          </div>
         </div>
       </section>
+
+      {/* Paid placement sits at the top of the town page, as sold on /advertise */}
+      <FeaturedStrip title={`Featured in ${townName}`} location={townName} />
 
       <section className="container-page pt-6">
         <h2 className="section-title">Services in {townName}</h2>
@@ -74,8 +72,6 @@ export default function TownBusinessStrip({ townName, townSlug }) {
         </div>
       </section>
 
-      <FeaturedStrip title={`Featured in ${townName}`} location={townName} />
-
       {top.length > 0 && (
         <section className="container-page py-6">
           <div className="flex items-end justify-between">
@@ -87,6 +83,8 @@ export default function TownBusinessStrip({ townName, townSlug }) {
           </div>
         </section>
       )}
+
+      <SponsorBanner className="py-2" />
     </>
   );
 }

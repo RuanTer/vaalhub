@@ -18,6 +18,17 @@ export function trackBusinessAction(action, business) {
   }
 }
 
+/** What people search for. "search" shows in GA4 under the search_term report; no results are flagged so gaps can be filled. */
+export function trackSearch(term, results, town = '') {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function' && term) {
+      window.gtag('event', results ? 'search' : 'search_no_results', { search_term: String(term).slice(0, 100), results, town });
+    }
+  } catch {
+    /* tracking must never break the page */
+  }
+}
+
 /** Turn a South African number into a wa.me link, or null if it is not a mobile number. */
 export function whatsappLink(phone, text = '') {
   if (!phone) return null;

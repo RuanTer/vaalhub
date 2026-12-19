@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Search, X, BadgeCheck, ChevronDown, Plus } from 'lucide-react';
+import { BadgeCheck, ChevronDown, Plus, MapPin } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS } from '../config/constants';
 import BusinessCard from '../components/business/BusinessCard';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
+import SearchBox from '../components/ui/SearchBox';
+import { trackSearch } from '../lib/track';
 
 const STEP = 20;
 const CATEGORIES = ['Accommodation', 'Automotive', 'Beauty & Wellness', 'Community', 'Construction', 'Education', 'Entertainment', 'Healthcare', 'Industrial', 'Professional Services', 'Restaurant', 'Retail', 'Service'];
@@ -41,10 +43,10 @@ export default function Businesses() {
   const shown = more.key === filterKey ? more.n : (shownMemory.get(filterKey) || STEP);
   const showMore = () => setMore({ key: filterKey, n: shown + STEP });
 
-  const [result, setResult] = useState({ key: '', items: [], total: 0, error: null });
+  const [result, setResult] = useState({ key: '', items: [], total: 0, error: null, meta: {} });
   const requestKey = `${filterKey}|${shown}`;
   const loading = result.key !== requestKey;
-  const { items, total, error } = result;
+  const { items, total, error, meta = {} } = result;
   const [tags, setTags] = useState([]);
   const debounce = useRef(null);
 
@@ -77,10 +79,16 @@ export default function Businesses() {
     if (filters.verified) p.set('verified', '1');
     staticFetch(`/api/businesses?${p}`)
       .then((r) => r.json())
-      .then((d) => { if (alive) setResult({ key: requestKey, items: d.data || [], total: d.total || 0, error: null }); })
-      .catch(() => { if (alive) setResult({ key: requestKey, items: [], total: 0, error: 'The directory could not load. Please check your connection and try again.' }); });
+      .then((d) => { if (alive) setResult({ key: requestKey, items: d.data || [], total: d.total || 0, error: null, meta: d.search || {} }); })
+      .catch(() => { if (alive) setResult({ key: requestKey, items: [], total: 0, error: 'The directory could not load. Please check your connection and try again.', meta: {} }); });
     return () => { alive = false; };
   }, [requestKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!filters.search || loading) return undefined;
+    const t = setTimeout(() => trackSearch(filters.search, total, filters.location), 1500);
+    return () => clearTimeout(t);
+  }, [filters.search, filters.location, total, loading]);
 
   const onType = (v) => {
     setText(v);
@@ -89,6 +97,7 @@ export default function Businesses() {
   };
 
   const active = [filters.location, filters.category, filters.search, filters.tag, filters.verified].filter(Boolean).length;
+  const searchTown = !filters.location && meta.town && !meta.widened ? meta.town : '';
   const heading = [filters.search && `"${filters.search}"`, filters.category, filters.location && `in ${filters.location}`].filter(Boolean).join(' ');
 
   return (
@@ -105,26 +114,14 @@ export default function Businesses() {
       <div className="sticky top-[100px] z-30 border-b border-black/5 bg-canvas/95 backdrop-blur">
         <div className="container-page pt-3 pb-2.5">
           <h1 className="sr-only">Vaal Triangle business directory</h1>
-          <form role="search" onSubmit={(e) => { e.preventDefault(); clearTimeout(debounce.current); setFilter({ search: text.trim() }); e.currentTarget.querySelector('input')?.blur(); }}>
-            <label htmlFor="dir-search" className="sr-only">Search businesses</label>
-            <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white px-3 focus-within:border-vaal-orange-500 focus-within:ring-2 focus-within:ring-vaal-orange-500/20">
-              <Search className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <input
-                id="dir-search"
-                type="search"
-                enterKeyHint="search"
-                value={text}
-                onChange={(e) => onType(e.target.value)}
-                placeholder="Search name, service or keyword"
-                className="min-w-0 flex-1 bg-transparent py-3 text-base focus:outline-none"
-              />
-              {text && (
-                <button type="button" onClick={() => { setText(''); setFilter({ search: '' }); }} className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-gray-100" aria-label="Clear search">
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </form>
+          <SearchBox
+            id="dir-search"
+            value={text}
+            onChange={onType}
+            onSubmit={(v) => { clearTimeout(debounce.current); setText(v); setFilter({ search: v }); }}
+            location={filters.location}
+            placeholder="Search name, service or keyword"
+          />
 
           <div className="mt-2.5 -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar">
             <label className={`relative ${filters.category ? 'chip-active' : 'chip'} pr-8`}>
@@ -188,12 +185,28 @@ export default function Businesses() {
           )}
         </div>
 
+        {!loading && filters.search && (meta.corrected || meta.widened || meta.loose || searchTown) && (
+          <div className="mb-3 space-y-1.5 text-sm">
+            {meta.corrected && (
+              <p className="text-ink-soft">Showing results for <button type="button" onClick={() => setFilter({ search: meta.corrected })} className="font-semibold text-vaal-orange-700 underline underline-offset-2">{meta.corrected}</button></p>
+            )}
+            {meta.widened && <p className="text-ink-soft">Nothing for that in {meta.town} yet, so these are from the rest of the Vaal.</p>}
+            {meta.loose && !meta.widened && <p className="text-ink-soft">No business matches every word. These are the closest matches.</p>}
+            {searchTown && (
+              <p className="flex flex-wrap items-center gap-2 text-ink-soft">
+                <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{searchTown} and businesses serving the whole Vaal</span>
+                <button type="button" onClick={() => setFilter({ location: searchTown })} className="font-semibold text-vaal-orange-700">Only {searchTown}</button>
+              </p>
+            )}
+          </div>
+        )}
+
         {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
 
         {!error && !loading && items.length === 0 && (
           <div className="card p-8 text-center">
             <h2 className="text-lg font-semibold">No businesses match that</h2>
-            <p className="mt-1 text-sm text-ink-muted">Try another word, or clear the filters.</p>
+            <p className="mt-1 text-sm text-ink-muted">Try a simpler word, like the service you need ("plumber", "tyres"), or clear the filters.</p>
             <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
               {active > 0 && <button type="button" onClick={() => navigate('/businesses', { replace: true })} className="btn-secondary">Clear filters</button>}
               <Link to="/add-business" className="btn-primary"><Plus className="h-4 w-4" />Add a business</Link>

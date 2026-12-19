@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { Search, ChevronRight, ArrowRight, BadgeCheck, MessageCircle, MapPin } from 'lucide-react';
+import { ChevronRight, ArrowRight, BadgeCheck, MessageCircle, MapPin } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS, POPULAR_SERVICES } from '../config/constants';
 import { serviceIcon } from '../config/serviceIcons';
@@ -9,6 +9,7 @@ import FeaturedStrip from '../components/business/FeaturedStrip';
 import BusinessCard from '../components/business/BusinessCard';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
+import SearchBox from '../components/ui/SearchBox';
 
 export default function Home() {
   const navigate = useNavigate();
@@ -22,10 +23,9 @@ export default function Home() {
     staticFetch('/api/businesses/new?limit=6').then((r) => r.json()).then((d) => setNewest(d.data || [])).catch(() => {});
   }, []);
 
-  const search = (e) => {
-    e.preventDefault();
+  const go = (q) => {
     const params = new URLSearchParams();
-    if (query.trim()) params.set('search', query.trim());
+    if (q) params.set('search', q);
     if (town) params.set('location', town);
     navigate(`/businesses${params.toString() ? `?${params}` : ''}`);
   };
@@ -54,21 +54,17 @@ export default function Home() {
             {stats?.businesses ? `${stats.businesses.toLocaleString()} businesses` : 'Local businesses'} in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.
           </p>
 
-          <form onSubmit={search} className="mt-5 max-w-2xl" role="search">
-            <label htmlFor="home-search" className="sr-only">What do you need?</label>
-            <div className="flex items-center gap-2 rounded-2xl border border-black/10 bg-white p-1.5 shadow-lift focus-within:border-vaal-orange-500">
-              <Search className="ml-2.5 h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />
-              <input
-                id="home-search"
-                type="search"
-                enterKeyHint="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Plumber, tyres, dentist..."
-                className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-ink placeholder-gray-400 focus:outline-none"
-              />
-              <button type="submit" className="btn-primary min-h-[46px] px-5">Search</button>
-            </div>
+          <div className="mt-5 max-w-2xl">
+            <SearchBox
+              id="home-search"
+              big
+              button
+              value={query}
+              onChange={setQuery}
+              onSubmit={go}
+              location={town}
+              placeholder="Plumber, tyres, dentist..."
+            />
             <div className="mt-3 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar" role="radiogroup" aria-label="Town">
               {[{ name: 'All towns', value: '' }, ...TOWNS.map((t) => ({ name: t.name, value: t.name }))].map((t) => (
                 <button
@@ -83,7 +79,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
-          </form>
+          </div>
         </div>
       </section>
 

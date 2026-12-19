@@ -7,6 +7,7 @@ import {
 import { buildBusinessMeta } from '../hooks/useSEO';
 import { staticFetch } from '../lib/staticApi';
 import { trackBusinessAction, whatsappLink } from '../lib/track';
+import SponsorBanner from '../components/ui/SponsorBanner';
 import {
   SITE_URL, slugify, businessImage, mediaUrl, cleanText, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
 } from '../lib/business';
@@ -99,7 +100,7 @@ export default function BusinessDetail() {
   const img = businessImage(business);
   const promoSrc = mediaUrl(business.promo_image);
   const tel = telLink(business.phone);
-  const wa = whatsappLink(business.phone, `Hi ${name}, I found you on Vaal Hub.`);
+  const wa = whatsappLink(business.whatsapp || business.phone, `Hi ${name}, I found you on Vaal Hub.`);
   const site = websiteUrl(business.website);
   const hours = openingHours(business);
   const tags = tagList(business, 12);
@@ -257,6 +258,8 @@ export default function BusinessDetail() {
             </div>
           </section>
         )}
+
+        <SponsorBanner className="!px-0 mt-6" />
 
         {services.length > 0 && business.location && (
           <nav className="mt-6 flex flex-wrap gap-2" aria-label="Related searches">
