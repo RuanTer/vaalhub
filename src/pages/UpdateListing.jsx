@@ -62,7 +62,7 @@ export default function UpdateListing() {
         {status === 'success' ? (
           <div className="mt-6">
             <div className="p-4 rounded-lg bg-green-50 text-green-800">Thank you. We've received your changes.</div>
-            <Link to="/businesses" className="inline-block mt-4 text-vaal-orange-600 font-medium">← Back to the directory</Link>
+            <Link to="/businesses" className="inline-block mt-4 text-vaal-orange-600 font-medium">Back to the directory</Link>
           </div>
         ) : (
           <form onSubmit={onSubmit} className="mt-6 space-y-4">

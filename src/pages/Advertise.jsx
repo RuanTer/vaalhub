@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { LIMITS, VALIDATION, PACKAGES } from '../config/constants';
@@ -61,7 +62,7 @@ export default function Advertise() {
               </p>
               <ul className="mt-4 space-y-2 text-sm text-gray-700 flex-1">
                 {p.features.map((f) => (
-                  <li key={f} className="flex gap-2"><span className="text-vaal-orange-500">✓</span><span>{f}</span></li>
+                  <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-vaal-orange-600" aria-hidden="true" /><span>{f}</span></li>
                 ))}
               </ul>
               {p.cta.to ? (

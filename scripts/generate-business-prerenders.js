@@ -13,10 +13,7 @@
  *   This script generates a thin HTML shell for each business page.
  *   inject-prerenders.js then merges those meta tags into dist/index.html
  *   so the deployed page has:
- *     - Correct og:title, og:description, og:image (business logo) ✅
- *     - JSON-LD LocalBusiness schema for Google ✅
- *     - Full React SPA for human visitors ✅
- *
+ *     - Correct og:title, og:description, og:image (business logo)  *     - JSON-LD LocalBusiness schema for Google  *     - Full React SPA for human visitors  *
  * USAGE:
  *   node scripts/generate-business-prerenders.js
  *
@@ -27,10 +24,12 @@
  * Run this script BEFORE `npm run build`, or add to a `prebuild` npm script.
  */
 
-import { mkdirSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { loadData } from './load-data.js';
+import { SERVICE_PAGES } from '../src/config/services.js';
+import { businessSeo } from '../src/lib/businessSeo.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -52,183 +51,59 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-function toDescription(text = '', maxLen = 155) {
-  const stripped = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-  return stripped.length > maxLen ? stripped.slice(0, maxLen - 1) + '…' : stripped;
-}
 
-function absoluteUrl(url) {
-  if (!url) return null;
-  return url.startsWith('http') ? url : `${SITE_URL}${url}`;
-}
 
-function mapCategory(category) {
-  const map = {
-    Restaurant:    'FoodEstablishment',
-    Retail:        'Store',
-    Healthcare:    'MedicalOrganization',
-    Entertainment: 'EntertainmentBusiness',
-    Automotive:    'AutomotiveBusiness',
-    Education:     'EducationalOrganization',
-    'Real Estate': 'RealEstateAgent',
-    Financial:     'FinancialService',
-    Construction:  'HomeAndConstructionBusiness',
-  };
-  return map[category] || 'LocalBusiness';
-}
 
 // ── HTML generator ────────────────────────────────────────────────────────────
 
+const TOWN_SLUGS = ['vereeniging', 'vanderbijlpark', 'meyerton', 'sasolburg', 'sharpeville'];
+const SERVICE_TAGS = Object.fromEntries(SERVICE_PAGES.map((s) => [s.searchTag, s]));
+
 function generateHtml(biz) {
-  const name        = escapeHtml(biz.business_name || biz.name || 'Business');
-  const rawName     = biz.business_name || biz.name || 'Business';
-  const slug        = slugify(rawName);
-  const bizUrl      = `${SITE_URL}/businesses/${biz.business_id}/${slug}`;
-  const image       = absoluteUrl(biz.logo_url) || DEFAULT_IMAGE;
-  const description = escapeHtml(
-    toDescription(
-      biz.description ||
-      `${rawName} is a local ${biz.category || 'business'} in ${biz.area || biz.location || 'the Vaal Triangle'}. Find contact details, hours and more on VaalHub.`
-    )
-  );
-  const title       = escapeHtml(`${rawName} | VaalHub Business Directory`);
-  const area        = escapeHtml(biz.area || biz.location || 'Vaal Triangle');
-  const addressRegion = (biz.area === 'Sasolburg' || biz.location === 'Sasolburg') ? 'Free State' : 'Gauteng';
-
-  // JSON-LD LocalBusiness schema
-  const sameAs = [biz.website, biz.facebook, biz.instagram, biz.source_url]
-    .map(u => absoluteUrl(u))
-    .filter(Boolean);
-
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': mapCategory(biz.category),
-    '@id': bizUrl,
-    name: rawName,
-    description: biz.description || `${rawName} — local business in the Vaal Triangle.`,
-    url: biz.website || biz.source_url || bizUrl,
-    image: { '@type': 'ImageObject', url: image, caption: `${rawName} logo` },
-    ...(biz.phone   && { telephone: biz.phone }),
-    ...(biz.email   && { email: biz.email }),
-    ...(sameAs.length && { sameAs }),
-    address: {
-      '@type':          'PostalAddress',
-      streetAddress:    biz.address || '',
-      addressLocality:  biz.area || biz.location || 'Vaal Triangle',
-      addressRegion,
-      addressCountry:   'ZA',
-    },
-    ...(biz.operating_hours && { openingHours: biz.operating_hours }),
-    ...(biz.google_rating   && {
-      aggregateRating: {
-        '@type':     'AggregateRating',
-        ratingValue: String(biz.google_rating),
-        reviewCount: String(biz.google_review_count || 1),
-        bestRating:  '5',
-        worstRating: '1',
-      },
-    }),
-    areaServed: [
-      {
-        '@type': 'Place',
-        name: biz.area || 'Vaal Triangle',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: biz.area || biz.location || 'Vaal Triangle',
-          addressRegion,
-          addressCountry: 'ZA',
-        },
-      },
-      {
-        '@type': 'GeoCircle',
-        geoMidpoint: {
-          '@type': 'GeoCoordinates',
-          latitude: -26.6735,
-          longitude: 27.9262,
-        },
-        geoRadius: '30000',
-      },
-    ],
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: -26.6735,
-      longitude: 27.9262,
-    },
-    ...(biz.tags && {
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: `Services by ${rawName}`,
-        itemListElement: biz.tags.split(',').slice(0, 8).map(tag => ({
-          '@type': 'OfferCatalog',
-          name: tag.trim(),
-          itemListElement: [{
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: tag.trim(),
-              areaServed: {
-                '@type': 'Place',
-                name: biz.area || 'Vaal Triangle',
-              },
-            },
-          }],
-        })),
-      },
-    }),
-    currenciesAccepted: 'ZAR',
-    inLanguage: 'en-ZA',
-  };
-
-  const breadcrumb = {
-    '@context': 'https://schema.org',
-    '@type':    'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home',       item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: 'Businesses', item: `${SITE_URL}/businesses` },
-      { '@type': 'ListItem', position: 3, name: rawName },
-    ],
-  };
-
-  // Build service keywords from tags
-  const tagKeywords = biz.tags
-    ? biz.tags.split(',').map(t => escapeHtml(t.trim())).filter(Boolean).join(', ')
-    : '';
-  const metaKeywords = [rawName, biz.category, biz.area || 'Vaal Triangle', 'Vaal Triangle', tagKeywords, 'VaalHub'].filter(Boolean).join(', ');
+  const { name: rawName, url: bizUrl, title, description, image, schema, breadcrumb, town, place, tags, phone } = businessSeo(biz);
+  const name = escapeHtml(rawName);
+  const townSlug = slugify(town);
+  const serviceLinks = tags
+    .map((t) => SERVICE_TAGS[t.toLowerCase()])
+    .filter(Boolean)
+    .slice(0, 4)
+    .map((s) => `<li><a href="/businesses/services/${s.slug}/${TOWN_SLUGS.includes(townSlug) ? `${townSlug}/` : ''}">${escapeHtml(s.label)} in ${escapeHtml(town || 'the Vaal')}</a></li>`)
+    .join('');
+  const t = escapeHtml(title);
+  const d = escapeHtml(description);
 
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
-  <title>${title}</title>
-  <meta name="description"  content="${description}">
-  <meta name="keywords"     content="${escapeHtml(metaKeywords)}">
-  <meta name="robots"       content="index, follow">
-  <link rel="canonical"     href="${escapeHtml(bizUrl)}">
-  <!-- Open Graph -->
-  <meta property="og:type"        content="website">
-  <meta property="og:url"         content="${escapeHtml(bizUrl)}">
-  <meta property="og:title"       content="${title}">
-  <meta property="og:description" content="${description}">
-  <meta property="og:image"       content="${escapeHtml(image)}">
-  <meta property="og:image:alt"   content="${name} logo">
-  <meta property="og:site_name"   content="VaalHub">
-  <meta property="og:locale"      content="en_ZA">
-  <!-- Twitter / X -->
-  <meta name="twitter:card"        content="summary_large_image">
-  <meta name="twitter:site"        content="@VaalHub">
-  <meta name="twitter:title"       content="${title}">
-  <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image"       content="${escapeHtml(image)}">
-  <meta name="twitter:image:alt"   content="${name} logo">
-  <!-- JSON-LD schemas -->
+  <title>${t}</title>
+  <meta name="description" content="${d}">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="${escapeHtml(bizUrl)}">
+  <meta property="og:type" content="business.business">
+  <meta property="og:url" content="${escapeHtml(bizUrl)}">
+  <meta property="og:title" content="${t}">
+  <meta property="og:description" content="${d}">
+  <meta property="og:image" content="${escapeHtml(image)}">
+  <meta property="og:site_name" content="VaalHub">
+  <meta property="og:locale" content="en_ZA">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${t}">
+  <meta name="twitter:description" content="${d}">
+  <meta name="twitter:image" content="${escapeHtml(image)}">
   <script type="application/ld+json">${JSON.stringify(schema)}</script>
   <script type="application/ld+json">${JSON.stringify(breadcrumb)}</script>
 </head>
 <body>
-  <h1>${name}</h1>
-  <p>${description}</p>
-  ${biz.tags ? `<p>Services: ${escapeHtml(biz.tags.split(',').map(t => t.trim()).join(', '))}</p>` : ''}
-  <p>Location: ${area}, Vaal Triangle, South Africa</p>
-  <a href="/businesses">Back to Business Directory</a>
+  <main>
+    <h1>${name}</h1>
+    <p>${escapeHtml(biz.category || 'Business')} in ${escapeHtml(place)}</p>
+    <p>${escapeHtml(biz.description || description)}</p>
+    ${biz.address ? `<p>Address: ${escapeHtml(biz.address)}</p>` : ''}
+    ${phone ? `<p>Phone: <a href="tel:${escapeHtml(phone.replace(/[^\d+]/g, ''))}">${escapeHtml(phone)}</a></p>` : ''}
+    ${tags.length ? `<p>Services: ${escapeHtml(tags.join(', '))}</p>` : ''}
+    ${serviceLinks ? `<ul>${serviceLinks}</ul>` : ''}
+    <p>${town ? `<a href="/towns/${townSlug}/">More businesses in ${escapeHtml(town)}</a> | ` : ''}<a href="/businesses/">Vaal Triangle business directory</a></p>
+  </main>
 </body>
 </html>`;
 }
@@ -243,14 +118,14 @@ async function fetchAllBusinesses() {
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
-  console.log(`🌐 Site: ${SITE_URL}`);
-  console.log(`📁 Out:  ${OUT_DIR}\n`);
+  console.log(`Site: ${SITE_URL}`);
+  console.log(`Out:  ${OUT_DIR}\n`);
 
   let businesses;
   try {
     businesses = await fetchAllBusinesses();
   } catch (err) {
-    console.error(`\n❌ Failed to fetch businesses: ${err.message}`);
+    console.error(`\nFailed to fetch businesses: ${err.message}`);
     console.error('   Make sure the API is running and API_URL is correct.');
     console.error('   Skipping pre-render generation.\n');
     process.exit(0); // Soft exit — don't break the build
@@ -262,6 +137,20 @@ async function main() {
   }
 
   mkdirSync(OUT_DIR, { recursive: true });
+
+  // Remove pages of businesses that are no longer published (archived, merged, renamed)
+  const keep = new Map(businesses.map((b) => [String(b.business_id), slugify(b.business_name || b.name || '')]));
+  let removed = 0;
+  for (const id of readdirSync(OUT_DIR)) {
+    const idDir = join(OUT_DIR, id);
+    if (!/^\d+$/.test(id)) continue;
+    if (!keep.has(id)) { rmSync(idDir, { recursive: true, force: true }); removed++; continue; }
+    for (const slug of existsSync(idDir) ? readdirSync(idDir) : []) {
+      if (slug !== keep.get(id) && slug !== 'index.html') { rmSync(join(idDir, slug), { recursive: true, force: true }); removed++; }
+    }
+  }
+  if (removed) console.log(`Removed ${removed} page(s) of businesses no longer published.`);
+
   let written = 0;
 
   for (const biz of businesses) {
@@ -272,10 +161,9 @@ async function main() {
     const html = generateHtml(biz);
     writeFileSync(join(dir, 'index.html'), html, 'utf8');
     written++;
-    console.log(`  ✅ businesses/${biz.business_id}/${slug}/`);
   }
 
-  console.log(`\n✨ Done — ${written} business pre-renders written to public/businesses/\n`);
+  console.log(`\nDone — ${written} business pre-renders written to public/businesses/\n`);
 }
 
 main().catch(err => {

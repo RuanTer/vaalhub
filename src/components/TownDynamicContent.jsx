@@ -6,10 +6,6 @@ import { POPULAR_SERVICES } from '../config/constants';
 
 const SITE_URL = 'https://vaalhub.co.za';
 
-function slugify(text = '') {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'item';
-}
-
 function formatDate(dateString) {
   if (!dateString) return '';
   return new Date(dateString).toLocaleDateString('en-ZA', {
@@ -27,51 +23,13 @@ function formatDate(dateString) {
  */
 export default function TownDynamicContent({ townName, townSlug, province = 'Gauteng', description }) {
   const [news, setNews] = useState([]);
-  const [businesses, setBusinesses] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [bizTotal, setBizTotal] = useState(null);
-  const [topCategories, setTopCategories] = useState([]);
 
   useEffect(() => {
-    async function fetchContent() {
-      try {
-        const [newsRes, bizRes] = await Promise.allSettled([
-          staticFetch(`/api/news?area=${townName}&limit=5`),
-          staticFetch(`/api/businesses?location=${townName}&status=published&limit=50`),
-        ]);
-
-        if (newsRes.status === 'fulfilled' && newsRes.value.ok) {
-          const data = await newsRes.value.json();
-          setNews(data.data || []);
-        }
-        if (bizRes.status === 'fulfilled' && bizRes.value.ok) {
-          const data = await bizRes.value.json();
-          const items = Array.isArray(data) ? data : (data.data || data.businesses || []);
-          const total = data.total ?? data.count ?? items.length;
-          setBizTotal(total);
-          setBusinesses(items.slice(0, 5));
-          const catCounts = {};
-          items.forEach(b => {
-            const cat = b.category;
-            if (!cat) return;
-            catCounts[cat] = (catCounts[cat] || 0) + 1;
-          });
-          const sorted = Object.entries(catCounts)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 3)
-            .map(([cat]) => cat);
-          setTopCategories(sorted);
-        }
-      } catch {
-        // Fail silently — static content still shows
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchContent();
+    staticFetch(`/api/news?area=${encodeURIComponent(townName)}&limit=6`)
+      .then((r) => r.json()).then((d) => setNews(d.data || [])).catch(() => {});
   }, [townName]);
 
-  const townUrl = `${SITE_URL}/towns/${townSlug}`;
+  const townUrl = `${SITE_URL}/towns/${townSlug}/`;
   const metaDesc = description || `Find local businesses in ${townName}: plumbers, electricians, mechanics, salons and more. The ${townName} business directory on Vaal Hub.`;
   const keywords = `${townName} businesses, ${townName} business directory, plumber ${townName}, electrician ${townName}, Vaal Triangle`;
 
@@ -117,110 +75,19 @@ export default function TownDynamicContent({ townName, townSlug, province = 'Gau
         })}</script>
       </Helmet>
 
-      {/* Dynamic content sections */}
-      <div className="bg-gray-50 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Business count + top categories */}
-          {bizTotal !== null && (
-            <div className="mb-6 p-4 bg-orange-50 border border-orange-100 rounded-xl">
-              <p className="text-sm text-gray-700 font-medium mb-3">
-                <span className="text-vaal-orange-600 font-bold text-lg">{bizTotal.toLocaleString()}{bizTotal >= 50 ? '+' : ''}</span>{' '}businesses listed in {townName}
-              </p>
-              {topCategories.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {topCategories.map(cat => (
-                    <Link
-                      key={cat}
-                      to={`/businesses?location=${encodeURIComponent(townName)}&category=${encodeURIComponent(cat)}`}
-                      className="text-xs px-3 py-1.5 bg-white border border-orange-200 text-vaal-orange-600 rounded-full hover:bg-orange-50 transition-colors"
-                    >
-                      {cat} in {townName} →
-                    </Link>
-                  ))}
-                </div>
-              )}
-              <Link
-                to={`/businesses?location=${encodeURIComponent(townName)}`}
-                className="text-xs px-3 py-1.5 bg-vaal-orange-500 text-white rounded-full hover:bg-vaal-orange-600 transition-colors"
-              >
-                View all businesses →
+      {news.length > 0 && (
+        <section className="container-page py-8">
+          <h2 className="section-title">Latest {townName} news</h2>
+          <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+            {news.map((article) => (
+              <Link key={article.news_id} to={`/news/${article.slug || article.news_id}`} className="card block p-4 hover:shadow-lift">
+                <p className="text-xs font-medium text-ink-muted">{formatDate(article.publish_date)}</p>
+                <h3 className="mt-1 text-[15px] font-semibold leading-snug line-clamp-2">{article.headline}</h3>
               </Link>
-            </div>
-          )}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-            {/* Latest News */}
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Latest {townName} News</h2>
-              {loading ? (
-                <div className="animate-pulse space-y-3">
-                  {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-200 rounded-lg" />)}
-                </div>
-              ) : news.length > 0 ? (
-                <div className="space-y-3">
-                  {news.map(article => (
-                    <Link
-                      key={article.news_id}
-                      to={`/news/${article.slug || article.news_id}`}
-                      className="block bg-white rounded-lg border border-gray-100 p-3 hover:border-vaal-orange-300 hover:shadow-sm transition-all"
-                    >
-                      <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 mb-1">{article.headline}</h3>
-                      <p className="text-xs text-gray-400">{formatDate(article.publish_date)}</p>
-                    </Link>
-                  ))}
-                  <Link to={`/news?area=${townName}`} className="block text-sm text-vaal-orange-600 hover:text-vaal-orange-700 font-medium mt-2">
-                    View all {townName} news →
-                  </Link>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">No recent news for {townName}.</p>
-              )}
-            </div>
-
-            {/* Popular services in this town */}
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Popular services in {townName}</h2>
-              <div className="flex flex-wrap gap-2">
-                {POPULAR_SERVICES.map(svc => (
-                  <Link key={svc.slug} to={`/businesses/services/${svc.slug}/${townSlug}`}
-                        className="text-sm px-3 py-1.5 rounded-full bg-white border border-gray-200 hover:border-vaal-orange-300 text-gray-700">
-                    {svc.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            {/* Local Businesses */}
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">{townName} Businesses</h2>
-              {loading ? (
-                <div className="animate-pulse space-y-3">
-                  {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-200 rounded-lg" />)}
-                </div>
-              ) : businesses.length > 0 ? (
-                <div className="space-y-3">
-                  {businesses.map(biz => (
-                    <Link
-                      key={biz.business_id}
-                      to={`/businesses/${biz.business_id}/${slugify(biz.business_name || biz.name)}`}
-                      className="block bg-white rounded-lg border border-gray-100 p-3 hover:border-vaal-orange-300 hover:shadow-sm transition-all"
-                    >
-                      <h3 className="text-sm font-semibold text-gray-900 line-clamp-1 mb-1">{biz.business_name || biz.name}</h3>
-                      <p className="text-xs text-gray-400">{biz.category}</p>
-                    </Link>
-                  ))}
-                  <Link to={`/businesses?location=${townName}`} className="block text-sm text-vaal-orange-600 hover:text-vaal-orange-700 font-medium mt-2">
-                    View all {townName} businesses →
-                  </Link>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">No businesses listed for {townName} yet.</p>
-              )}
-            </div>
-
+            ))}
           </div>
-        </div>
-      </div>
+        </section>
+      )}
     </>
   );
 }

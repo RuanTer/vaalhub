@@ -2,9 +2,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import React from 'react';
-import NewsletterSignupBar from '../components/ui/NewsletterSignupBar';
+import BusinessCard from '../components/business/BusinessCard';
+import FeaturedStrip from '../components/business/FeaturedStrip';
+import { serviceIcon } from '../config/serviceIcons';
+import { ChevronRight, Plus } from 'lucide-react';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
+import { SERVICE_PAGES } from '../config/services';
 
 const SITE_URL = 'https://vaalhub.co.za';
 const SITE_NAME = 'VaalHub';
@@ -15,56 +19,7 @@ const e = React.createElement;
 
 // ── Service & location data ──────────────────────────────────────────────────
 
-export const SERVICE_PAGES = [
-  { slug: 'plumber', label: 'Plumber', category: 'Construction', searchTag: 'plumber' },
-  { slug: 'plumbing', label: 'Plumbing Services', category: 'Construction', searchTag: 'plumbing' },
-  { slug: 'electrician', label: 'Electrician', category: 'Construction', searchTag: 'electrician' },
-  { slug: 'electrical', label: 'Electrical Services', category: 'Construction', searchTag: 'electrical' },
-  { slug: 'fencing', label: 'Fencing Services', category: 'Construction', searchTag: 'fencing' },
-  { slug: 'painting', label: 'Painting Services', category: 'Construction', searchTag: 'painting' },
-  { slug: 'roofing', label: 'Roofing Services', category: 'Construction', searchTag: 'roofing' },
-  { slug: 'tiling', label: 'Tiling Services', category: 'Construction', searchTag: 'tiling' },
-  { slug: 'building', label: 'Building Contractors', category: 'Construction', searchTag: 'building' },
-  { slug: 'welding', label: 'Welding Services', category: 'Construction', searchTag: 'welding' },
-  { slug: 'landscaping', label: 'Landscaping', category: 'Construction', searchTag: 'landscaping' },
-  { slug: 'solar', label: 'Solar Installation', category: 'Construction', searchTag: 'solar' },
-  { slug: 'handyman', label: 'Handyman Services', category: 'Construction', searchTag: 'handyman' },
-  { slug: 'waterproofing', label: 'Waterproofing', category: 'Construction', searchTag: 'waterproofing' },
-  { slug: 'paving', label: 'Paving Services', category: 'Construction', searchTag: 'paving' },
-  { slug: 'mechanic', label: 'Mechanic', category: 'Automotive', searchTag: 'mechanic' },
-  { slug: 'panel-beater', label: 'Panel Beater', category: 'Automotive', searchTag: 'panel beater' },
-  { slug: 'towing', label: 'Towing Services', category: 'Automotive', searchTag: 'towing' },
-  { slug: 'car-wash', label: 'Car Wash', category: 'Automotive', searchTag: 'car wash' },
-  { slug: 'tyres', label: 'Tyre Services', category: 'Automotive', searchTag: 'tyres' },
-  { slug: 'dentist', label: 'Dentist', category: 'Healthcare', searchTag: 'dentist' },
-  { slug: 'doctor', label: 'Doctor', category: 'Healthcare', searchTag: 'doctor' },
-  { slug: 'physiotherapy', label: 'Physiotherapy', category: 'Healthcare', searchTag: 'physiotherapy' },
-  { slug: 'pharmacy', label: 'Pharmacy', category: 'Healthcare', searchTag: 'pharmacy' },
-  { slug: 'vet', label: 'Veterinarian', category: 'Healthcare', searchTag: 'vet' },
-  { slug: 'gym', label: 'Gym & Fitness', category: 'Healthcare', searchTag: 'gym' },
-  { slug: 'hair-salon', label: 'Hair Salon', category: 'Healthcare', searchTag: 'hair salon' },
-  { slug: 'beauty-salon', label: 'Beauty Salon', category: 'Healthcare', searchTag: 'beauty salon' },
-  { slug: 'cleaning', label: 'Cleaning Services', category: 'Service', searchTag: 'cleaning' },
-  { slug: 'pest-control', label: 'Pest Control', category: 'Service', searchTag: 'pest control' },
-  { slug: 'security', label: 'Security Services', category: 'Service', searchTag: 'security' },
-  { slug: 'locksmith', label: 'Locksmith', category: 'Service', searchTag: 'locksmith' },
-  { slug: 'removals', label: 'Removals & Moving', category: 'Service', searchTag: 'removals' },
-  { slug: 'garden-service', label: 'Garden Service', category: 'Service', searchTag: 'garden service' },
-  { slug: 'catering', label: 'Catering Services', category: 'Service', searchTag: 'catering' },
-  { slug: 'attorney', label: 'Attorney', category: 'Professional Services', searchTag: 'attorney' },
-  { slug: 'accountant', label: 'Accountant', category: 'Professional Services', searchTag: 'accountant' },
-  { slug: 'estate-agent', label: 'Estate Agent', category: 'Professional Services', searchTag: 'estate agent' },
-  { slug: 'insurance', label: 'Insurance', category: 'Professional Services', searchTag: 'insurance' },
-  { slug: 'pizza', label: 'Pizza', category: 'Restaurant', searchTag: 'pizza' },
-  { slug: 'coffee-shop', label: 'Coffee Shop', category: 'Restaurant', searchTag: 'coffee shop' },
-  { slug: 'takeaway', label: 'Takeaway', category: 'Restaurant', searchTag: 'takeaway' },
-  { slug: 'steakhouse', label: 'Steakhouse', category: 'Restaurant', searchTag: 'steakhouse' },
-  { slug: 'driving-school', label: 'Driving School', category: 'Education', searchTag: 'driving school' },
-  { slug: 'creche', label: 'Cr\u00e8che & Daycare', category: 'Education', searchTag: 'creche' },
-  { slug: 'tutoring', label: 'Tutoring', category: 'Education', searchTag: 'tutoring' },
-  { slug: 'wedding-venue', label: 'Wedding Venue', category: 'Entertainment', searchTag: 'wedding venue' },
-  { slug: 'function-venue', label: 'Function Venue', category: 'Entertainment', searchTag: 'function venue' },
-];
+
 
 const LOCATIONS = [
   { slug: 'vereeniging',    label: 'Vereeniging',    region: 'Gauteng'    },
@@ -101,33 +56,6 @@ function jsonLd(schema, keyPrefix = 'json-ld') {
 
 // ── Star rating ──────────────────────────────────────────────────────────────
 
-function StarRow({ rating, count }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className="flex items-center gap-0.5">
-        {[1, 2, 3, 4, 5].map(s => (
-          <svg key={s} className={`w-3.5 h-3.5 ${s <= Math.round(rating) ? 'text-yellow-400' : 'text-gray-300'}`} fill="currentColor" viewBox="0 0 20 20">
-            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-          </svg>
-        ))}
-      </div>
-      <span className="text-xs font-semibold text-gray-700">{rating.toFixed(1)}</span>
-      {count > 0 && <span className="text-xs text-gray-400">({count.toLocaleString()})</span>}
-    </div>
-  );
-}
-
-function VerifiedBadge() {
-  return (
-    <span className="inline-flex items-center gap-1 bg-blue-600 text-white font-semibold rounded-full px-2 py-0.5 text-xs">
-      <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-        <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-      </svg>
-      Verified
-    </span>
-  );
-}
-
 // ── Main component ───────────────────────────────────────────────────────────
 
 export default function ServiceLanding() {
@@ -148,18 +76,18 @@ export default function ServiceLanding() {
     setLoading(true);
     setError(null);
     try {
-      const params = new URLSearchParams({ status: 'published', tag: serviceInfo.searchTag });
+      const params = new URLSearchParams({ status: 'published', service: serviceInfo.slug, limit: '500' });
       if (locationInfo) params.append('location', locationInfo.label);
       const res = await staticFetch(`/api/businesses?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
       const raw = Array.isArray(data) ? data : (data.data || data.businesses || []);
-      const sorted = [...raw].sort((a, b) => {
-        const aPhoto = a.google_photo_url ? 0 : 1;
-        const bPhoto = b.google_photo_url ? 0 : 1;
-        if (aPhoto !== bPhoto) return aPhoto - bPhoto;
-        return (b.google_rating || 0) - (a.google_rating || 0);
-      });
+      const hasPic = (b) => (b.google_photo_url || b.logo_url ? 1 : 0);
+      const sorted = [...raw].sort((a, b) =>
+        (b.featured_homepage || 0) - (a.featured_homepage || 0)
+        || (b.is_verified || 0) - (a.is_verified || 0)
+        || hasPic(b) - hasPic(a)
+        || (b.google_rating || 0) - (a.google_rating || 0));
       setBusinesses(sorted);
     } catch (err) {
       console.error(err);
@@ -167,23 +95,24 @@ export default function ServiceLanding() {
     } finally {
       setLoading(false);
     }
-  }, [serviceInfo.searchTag, locationInfo?.label]);
+  }, [serviceInfo.slug, locationInfo?.label]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { fetchBusinesses(); }, [fetchBusinesses]);
 
   // ── SEO data ─────────────────────────────────────────────────────────────
 
+  const countText = !loading && businesses.length ? ` (${businesses.length} listed)` : '';
   const pageTitle = locationInfo
-    ? `${serviceName} in ${locationName} | VaalHub Business Directory`
-    : `${serviceName} | Vaal Triangle | VaalHub`;
+    ? `${serviceName} in ${locationName}${countText} | VaalHub`
+    : `${serviceName} in the Vaal Triangle${countText} | VaalHub`;
 
   const pageDescription = locationInfo
     ? `Find trusted ${serviceName.toLowerCase()} in ${locationName}, Vaal Triangle. Compare reviews, contact details and get quotes. Browse verified local ${serviceName.toLowerCase()} businesses on VaalHub.`
     : `Find the best ${serviceName.toLowerCase()} across the Vaal Triangle. Compare reviews, get contact details and quotes from verified local businesses on VaalHub.`;
 
   const pageUrl = locationInfo
-    ? `${SITE_URL}/businesses/services/${serviceSlug}/${locationSlug}`
-    : `${SITE_URL}/businesses/services/${serviceSlug}`;
+    ? `${SITE_URL}/businesses/services/${serviceSlug}/${locationSlug}/`
+    : `${SITE_URL}/businesses/services/${serviceSlug}/`;
 
   const keywords = [
     serviceName, serviceInfo.searchTag, locationName,
@@ -287,7 +216,6 @@ export default function ServiceLanding() {
     .filter(s => s.category === serviceInfo.category && s.slug !== serviceSlug)
     .slice(0, 8);
 
-  const otherLocations = LOCATIONS.filter(l => l.slug !== locationSlug);
 
   // ── Helmet meta ──────────────────────────────────────────────────────────
 
@@ -295,7 +223,7 @@ export default function ServiceLanding() {
     e('title', { key: 'title' }, pageTitle),
     e('meta', { key: 'desc', name: 'description', content: pageDescription }),
     e('meta', { key: 'keywords', name: 'keywords', content: keywords }),
-    e('meta', { key: 'robots', name: 'robots', content: 'index, follow' }),
+    e('meta', { key: 'robots', name: 'robots', content: !loading && businesses.length === 0 ? 'noindex, follow' : 'index, follow' }),
     e('link', { key: 'canonical', rel: 'canonical', href: pageUrl }),
     // Open Graph
     e('meta', { key: 'og:type', property: 'og:type', content: 'website' }),
@@ -319,293 +247,108 @@ export default function ServiceLanding() {
     ...(itemListSchema ? [jsonLd(itemListSchema, 'json-ld-itemlist')] : []),
   ];
 
-  // ── Render ───────────────────────────────────────────────────────────────
+  // ── Render ─────────────────────────────────────────────────────────
 
-  const heading = locationInfo
-    ? `${serviceName} in ${locationName}`
-    : `${serviceName} in the Vaal Triangle`;
-
-  const introText = locationInfo
-    ? `Looking for a trusted ${serviceName.toLowerCase()} in ${locationName}? Browse verified local businesses, compare Google reviews and get contact details. Whether you need a quick quote or want to compare options, VaalHub makes it easy to find the right ${serviceName.toLowerCase()} near you.`
-    : `Find the best ${serviceName.toLowerCase()} across the Vaal Triangle, including Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Compare reviews, get quotes and connect with verified local businesses on VaalHub.`;
+  const heading = locationInfo ? `${serviceName} in ${locationName}` : `${serviceName} in the Vaal Triangle`;
+  const intro = locationInfo
+    ? `Local ${serviceName.toLowerCase()} businesses in ${locationName}. Tap a business to see contact details, reviews and directions.`
+    : `${serviceName} businesses across Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Pick a town to narrow it down.`;
+  const Icon = serviceIcon(serviceSlug);
+  const pill = (active) => (active ? 'chip-active' : 'chip');
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div>
       <Helmet>{helmetChildren}</Helmet>
 
-      {/* Hero */}
-      <div className="bg-gradient-to-r from-vaal-orange-500 to-vaal-orange-600 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          {/* Breadcrumbs */}
-          <nav className="flex items-center gap-1.5 text-xs text-white/70 mb-4 flex-wrap">
-            <Link to="/" className="hover:text-white transition-colors">Home</Link>
-            <span>/</span>
-            <Link to="/businesses" className="hover:text-white transition-colors">Businesses</Link>
-            <span>/</span>
-            <Link to={`/businesses/services/${serviceSlug}`} className="hover:text-white transition-colors">{serviceName}</Link>
-            {locationInfo && (
-              <>
-                <span>/</span>
-                <span className="text-white">{locationName}</span>
-              </>
-            )}
-          </nav>
-
-          <h1 className="text-2xl sm:text-3xl font-bold mb-2">{heading}</h1>
-          <p className="text-white/80 text-sm sm:text-base max-w-2xl">{introText}</p>
-        </div>
-      </div>
-
-      <SponsorBanner />
-
-      {/* Location pills (when on service-only page) */}
-      {!locationInfo && (
-        <div className="bg-white border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-              <span className="text-xs text-gray-400 font-medium whitespace-nowrap flex-shrink-0">Filter by area:</span>
-              {LOCATIONS.map(loc => (
-                <Link
-                  key={loc.slug}
-                  to={`/businesses/services/${serviceSlug}/${loc.slug}`}
-                  className="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 bg-gray-50 text-gray-600 hover:bg-vaal-orange-50 hover:border-vaal-orange-300 hover:text-vaal-orange-700 transition-colors flex-shrink-0"
-                >
-                  {loc.label}
-                </Link>
-              ))}
+      <section className="bg-white border-b border-black/5">
+        <div className="container-page py-5 sm:py-8">
+          <div className="flex items-start gap-3.5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-vaal-orange-50">
+              <Icon className="h-6 w-6 text-vaal-orange-600" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-2xl sm:text-3xl font-extrabold">{heading}</h1>
+              <p className="mt-1 text-[15px] text-ink-muted max-w-2xl">{intro}</p>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Other locations (when on location page) */}
-      {locationInfo && otherLocations.length > 0 && (
-        <div className="bg-white border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-              <span className="text-xs text-gray-400 font-medium whitespace-nowrap flex-shrink-0">Other areas:</span>
+          <div className="mt-4 -mx-4 px-4 flex gap-2 overflow-x-auto no-scrollbar" aria-label="Choose a town">
+            <Link to={`/businesses/services/${serviceSlug}`} className={pill(!locationInfo)} aria-current={!locationInfo ? 'page' : undefined}>All towns</Link>
+            {LOCATIONS.map((loc) => (
               <Link
-                to={`/businesses/services/${serviceSlug}`}
-                className="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 bg-gray-50 text-gray-600 hover:bg-vaal-orange-50 hover:border-vaal-orange-300 hover:text-vaal-orange-700 transition-colors flex-shrink-0"
+                key={loc.slug}
+                to={`/businesses/services/${serviceSlug}/${loc.slug}`}
+                className={pill(locationSlug === loc.slug)}
+                aria-current={locationSlug === loc.slug ? 'page' : undefined}
               >
-                All Areas
+                {loc.label}
               </Link>
-              {otherLocations.map(loc => (
-                <Link
-                  key={loc.slug}
-                  to={`/businesses/services/${serviceSlug}/${loc.slug}`}
-                  className="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium border border-gray-200 bg-gray-50 text-gray-600 hover:bg-vaal-orange-50 hover:border-vaal-orange-300 hover:text-vaal-orange-700 transition-colors flex-shrink-0"
-                >
-                  {loc.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-
-        {/* Add business CTA */}
-        <div className="flex items-center justify-between gap-3 bg-vaal-orange-50 border border-vaal-orange-200 rounded-xl px-4 py-3 mb-6">
-          <p className="text-sm text-vaal-orange-800 font-medium">
-            Are you a {serviceName.toLowerCase()} in {locationName}?{' '}
-            <span className="text-vaal-orange-600 font-normal">Get listed for free.</span>
-          </p>
-          <Link
-            to="/add-business"
-            className="flex-shrink-0 text-sm font-semibold text-vaal-orange-600 hover:text-vaal-orange-700 underline underline-offset-2 transition-colors"
-          >
-            Add yours &rarr;
-          </Link>
-        </div>
-
-        {/* Loading */}
-        {loading && (
-          <div className="text-center py-16">
-            <div className="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-vaal-orange-500" />
-            <p className="mt-3 text-gray-500 text-sm">Loading {serviceName.toLowerCase()} businesses&hellip;</p>
-          </div>
-        )}
-
-        {/* Error */}
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-5 py-4 rounded-xl text-sm">
-            <p className="font-semibold mb-0.5">Something went wrong</p>
-            <p>{error}</p>
-          </div>
-        )}
-
-        {/* Empty */}
-        {!loading && !error && businesses.length === 0 && (
-          <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
-            <svg className="mx-auto h-10 w-10 text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-            <h3 className="text-base font-semibold text-gray-700">No {serviceName.toLowerCase()} businesses found</h3>
-            <p className="mt-1 text-sm text-gray-400">
-              {locationInfo
-                ? `We don't have any listed ${serviceName.toLowerCase()} businesses in ${locationName} yet.`
-                : `We don't have any listed ${serviceName.toLowerCase()} businesses yet.`}
-            </p>
-            <Link
-              to="/add-business"
-              className="mt-3 inline-block text-sm text-vaal-orange-500 hover:text-vaal-orange-600 font-medium underline underline-offset-2"
-            >
-              Know a {serviceName.toLowerCase()}? Add it here
-            </Link>
-          </div>
-        )}
-
-        {/* Grid */}
-        {!loading && !error && businesses.length > 0 && (
-          <>
-            <p className="text-xs text-gray-400 mb-4">
-              {businesses.length} {serviceName.toLowerCase()} business{businesses.length !== 1 ? 'es' : ''} found
-              {locationInfo ? ` in ${locationName}` : ' in the Vaal Triangle'}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {businesses.map(biz => (
-                <ServiceBusinessCard key={biz.business_id} biz={biz} />
-              ))}
-            </div>
-          </>
-        )}
-
-        {/* FAQ section */}
-        <div className="mt-12 bg-white rounded-xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">
-            Frequently Asked Questions about {serviceName} in {locationName}
-          </h2>
-          <div className="space-y-4">
-            {faqQuestions.map((faq, i) => (
-              <div key={i}>
-                <h3 className="text-sm font-semibold text-gray-800 mb-1">{faq.q}</h3>
-                <p className="text-sm text-gray-600">{faq.a}</p>
-              </div>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Related services */}
+      <FeaturedStrip title={`Featured ${serviceInfo.category.toLowerCase()} businesses`} category={serviceInfo.category} location={locationInfo ? locationInfo.label : ''} />
+
+      <div className="container-page py-5">
+        <p className="mb-3 text-sm text-ink-muted" aria-live="polite">
+          {loading ? 'Loading...' : `${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'} ${locationInfo ? `in ${locationName}` : 'in the Vaal Triangle'}`}
+        </p>
+
+        {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
+
+        {!loading && !error && businesses.length === 0 && (
+          <div className="card p-8 text-center">
+            <h2 className="text-lg font-semibold">No {serviceName.toLowerCase()} listed {locationInfo ? `in ${locationName}` : ''} yet</h2>
+            <p className="mt-1 text-sm text-ink-muted">Know one? Add it for free and help others find them.</p>
+            <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
+              {locationInfo && <Link to={`/businesses/services/${serviceSlug}`} className="btn-secondary">See all towns</Link>}
+              <Link to="/add-business" className="btn-primary"><Plus className="h-4 w-4" />Add a business</Link>
+            </div>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+          {businesses.map((biz) => <BusinessCard key={biz.business_id} biz={biz} />)}
+        </div>
+
+        <div className="mt-6 card flex items-center justify-between gap-3 p-4">
+          <p className="text-[15px]">
+            <span className="font-semibold">Are you a {serviceName.toLowerCase()} in {locationName}?</span>{' '}
+            <span className="text-ink-muted">Listing is free.</span>
+          </p>
+          <Link to="/add-business" className="btn-primary shrink-0 min-h-[40px] px-4 text-sm">Add yours</Link>
+        </div>
+
+        <SponsorBanner className="!px-0 mt-3" />
+
         {relatedServices.length > 0 && (
-          <div className="mt-8">
-            <h2 className="text-lg font-bold text-gray-900 mb-3">
-              Related {serviceInfo.category} Services
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {relatedServices.map(s => (
-                <Link
-                  key={s.slug}
-                  to={locationInfo ? `/businesses/services/${s.slug}/${locationSlug}` : `/businesses/services/${s.slug}`}
-                  className="px-3 py-1.5 rounded-full text-sm font-medium border border-gray-200 bg-white text-gray-700 hover:bg-vaal-orange-50 hover:border-vaal-orange-300 hover:text-vaal-orange-700 transition-colors"
-                >
+          <section className="mt-8">
+            <h2 className="text-lg font-bold">Related services</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {relatedServices.map((s) => (
+                <Link key={s.slug} to={locationInfo ? `/businesses/services/${s.slug}/${locationSlug}` : `/businesses/services/${s.slug}`} className="chip">
                   {s.label}
                 </Link>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Back link */}
-        <div className="mt-8 text-center">
-          <Link
-            to="/businesses"
-            className="inline-flex items-center gap-1.5 text-sm text-vaal-orange-600 hover:text-vaal-orange-700 font-medium transition-colors"
-          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-            Browse all businesses
-          </Link>
-        </div>
+        <section className="mt-8">
+          <h2 className="text-lg font-bold">Questions about {serviceName.toLowerCase()} in {locationName}</h2>
+          <div className="mt-3 card divide-y divide-black/5">
+            {faqQuestions.map((faq) => (
+              <details key={faq.q} className="group p-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold">
+                  {faq.q}
+                  <ChevronRight className="h-5 w-5 shrink-0 text-gray-400 transition-transform group-open:rotate-90" aria-hidden="true" />
+                </summary>
+                <p className="mt-2 text-[15px] text-ink-soft">{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </div>
-
-      <NewsletterSignupBar />
     </div>
-  );
-}
-
-// ── Business card ────────────────────────────────────────────────────────────
-
-function ServiceBusinessCard({ biz }) {
-  return (
-    <Link
-      to={`/businesses/${biz.business_id}`}
-      className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col"
-    >
-      {/* Logo area */}
-      <div className="relative h-40 bg-gray-100 overflow-hidden flex-shrink-0">
-        {(biz.logo_url || biz.google_photo_url) ? (
-          <>
-            <img src={biz.logo_url || biz.google_photo_url} aria-hidden="true"
-              className="absolute inset-0 w-full h-full object-cover scale-125 blur-lg opacity-40"
-              onError={e => { e.target.style.display = 'none'; }} />
-            <img src={biz.logo_url || biz.google_photo_url} alt={biz.business_name}
-              className="relative z-10 w-full h-full object-contain mix-blend-multiply"
-              onError={e => { e.target.style.display = 'none'; e.target.previousSibling.style.display = 'none'; }} />
-          </>
-        ) : (
-          <div className="w-full h-full bg-gradient-to-br from-vaal-orange-50 to-vaal-orange-100 flex items-center justify-center">
-            <svg className="w-14 h-14 text-vaal-orange-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-          </div>
-        )}
-
-        {biz.is_verified === 1 && (
-          <div className="absolute top-2.5 right-2.5">
-            <VerifiedBadge />
-          </div>
-        )}
-      </div>
-
-      {/* Details */}
-      <div className="p-4 flex flex-col flex-1">
-        <div className="flex flex-wrap gap-1.5 mb-2">
-          {biz.category && (
-            <span className="text-xs px-2 py-0.5 bg-vaal-orange-50 text-vaal-orange-700 rounded-full font-medium">
-              {biz.category}
-            </span>
-          )}
-          {biz.location && (
-            <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
-              {biz.location}
-            </span>
-          )}
-        </div>
-
-        <h3 className="text-sm font-bold text-gray-900 line-clamp-2 mb-1 hover:text-vaal-orange-600 transition-colors leading-snug">
-          {biz.business_name}
-        </h3>
-
-        {biz.google_rating > 0 && (
-          <div className="mb-2">
-            <StarRow rating={biz.google_rating} count={biz.google_review_count} />
-          </div>
-        )}
-
-        {biz.description && (
-          <p className="text-xs text-gray-500 line-clamp-2 flex-1">{biz.description}</p>
-        )}
-
-        {biz.phone && (
-          <div className="flex items-center gap-1.5 mt-2 text-xs text-gray-500">
-            <svg className="w-3.5 h-3.5 text-vaal-orange-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-            </svg>
-            <span className="truncate">{biz.phone}</span>
-          </div>
-        )}
-
-        <div className="mt-3">
-          <span className="block w-full py-1.5 bg-vaal-orange-500 hover:bg-vaal-orange-600 text-white text-xs font-semibold rounded-lg transition-colors text-center">
-            View Details
-          </span>
-        </div>
-      </div>
-    </Link>
   );
 }

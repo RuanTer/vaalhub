@@ -10,12 +10,27 @@
  * Returns a normal Response, so `await res.json()` works as before.
  */
 
+import { serviceMatch } from './serviceMatch';
+import { SERVICE_MAP } from '../config/services';
+
 const cache = {};
+
+// Scraped listings sometimes contain emoji; the site shows plain text only.
+const EMOJI = /(?:[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]|\u{FE0F}|\u{200D}|\u{20E3})/gu;
+function cleanRow(row) {
+  if (!row || typeof row !== 'object') return row;
+  const out = { ...row };
+  for (const k of ['business_name', 'description', 'tags', 'headline', 'summary', 'name', 'tagline']) {
+    if (typeof out[k] === 'string') out[k] = out[k].replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').trim();
+  }
+  return out;
+}
 
 function load(name) {
   if (!cache[name]) {
-    cache[name] = fetch(`/data/${name}.json`, { cache: 'no-cache' })
+    cache[name] = fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : []))
+      .then((rows) => (Array.isArray(rows) ? rows.map(cleanRow) : rows))
       .catch(() => []);
   }
   return cache[name];
@@ -37,12 +52,14 @@ function filterBusinesses(all, p) {
   const category = p.get('category');
   const tag = lc(p.get('tag')).trim();
   const search = lc(p.get('search')).trim();
+  const service = SERVICE_MAP[p.get('service')];
   const verified = ['1', 'true', 'yes'].includes(lc(p.get('verified')));
 
   let items = all.filter((b) =>
     (!location || b.location === location) &&
     (!category || b.category === category) &&
     (!tag || lc(b.tags).includes(tag)) &&
+    (!service || serviceMatch(b, service)) &&
     (!verified || b.is_verified === 1) &&
     (!search || [b.business_name, b.description, b.tags, b.google_types].some((f) => lc(f).includes(search))));
 
@@ -89,7 +106,9 @@ export async function staticFetch(url) {
   if (path === '/api/businesses/featured') {
     const category = p.get('category');
     const limit = Math.min(parseInt(p.get('limit') || 30, 10), 50);
-    const items = (await load('businesses')).filter((b) => b.featured_homepage === 1 && (!category || b.category === category));
+    const location = p.get('location');
+    const items = (await load('businesses')).filter((b) => b.featured_homepage === 1
+      && (!category || b.category === category) && (!location || b.location === location));
     return json({ data: items.slice(0, limit), total: Math.min(items.length, limit) });
   }
   if (path === '/api/businesses/new') {
@@ -106,7 +125,9 @@ export async function staticFetch(url) {
   }
   if (path === '/api/stats') {
     const all = await load('businesses');
-    return json({ businesses: all.length, verified: all.filter((b) => b.is_verified === 1).length });
+    const byTown = {};
+    all.forEach((b) => { if (b.location) byTown[b.location] = (byTown[b.location] || 0) + 1; });
+    return json({ businesses: all.length, verified: all.filter((b) => b.is_verified === 1).length, byTown });
   }
 
   // ── News ─────────────────────────────────────────────────────

@@ -230,7 +230,7 @@ const Contact = () => {
             <div className="bg-vaal-orange-50 border border-vaal-orange-200 rounded-xl p-5">
               <h4 className="text-sm font-bold text-vaal-orange-800 mb-1.5">Want to advertise?</h4>
               <p className="text-xs text-vaal-orange-700 mb-3">
-                Reach thousands of local residents across the Vaal Triangle.
+                Be the first business people see in your service and town.
               </p>
               <a href="/advertise" className="inline-block px-4 py-1.5 bg-vaal-orange-500 text-white text-xs font-semibold rounded-md hover:bg-vaal-orange-600 transition-colors">
                 Learn More

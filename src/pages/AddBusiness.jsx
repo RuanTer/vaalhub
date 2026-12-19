@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BadgeCheck, MapPin, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
@@ -7,8 +8,9 @@ import { executeRecaptcha } from '../utils/recaptcha';
 import { submitForm } from '../lib/forms';
 
 const CATEGORIES = [
-  'Restaurant', 'Retail', 'Service', 'Healthcare', 'Entertainment',
-  'Automotive', 'Construction', 'Professional Services', 'Education', 'Other',
+  'Restaurant', 'Retail', 'Service', 'Healthcare', 'Beauty & Wellness', 'Entertainment',
+  'Automotive', 'Construction', 'Professional Services', 'Education', 'Accommodation',
+  'Industrial', 'Community', 'Other',
 ];
 
 const LOCATIONS = [
@@ -20,7 +22,11 @@ const CATEGORY_TAGS = {
   Service: ['Cleaning', 'Pest Control', 'Security', 'Locksmith', 'Courier', 'Moving', 'Storage', 'Laundry', 'Printing', 'Signage', 'IT Support', 'Computer Repair', 'Air Conditioning', 'Gardening', 'Tree Felling', 'Photography'],
   Automotive: ['Mechanic', 'Panel Beater', 'Tyres', 'Towing', 'Car Wash', 'Brakes', 'Spray Painting', 'Fitment Centre', 'Auto Electrician', 'Car Rental'],
   Restaurant: ['Pizza', 'Burgers', 'Sushi', 'Steakhouse', 'Coffee Shop', 'Bakery', 'Takeaway', 'Fast Food', 'Pub', 'Grill', 'Catering', 'Halal'],
-  Healthcare: ['Dentist', 'Doctor', 'Physiotherapy', 'Optometrist', 'Pharmacy', 'Vet', 'Gym', 'Fitness', 'Spa', 'Beauty Salon', 'Hairdresser', 'Barber', 'Nail Salon'],
+  Healthcare: ['Dentist', 'Doctor', 'Physiotherapy', 'Optometrist', 'Pharmacy', 'Vet'],
+  'Beauty & Wellness': ['Hair Salon', 'Beauty Salon', 'Barber', 'Nail Salon', 'Spa', 'Gym', 'Fitness'],
+  Accommodation: ['Guest House', 'B&B', 'Lodge', 'Self Catering', 'Camping'],
+  Industrial: ['Engineering', 'Manufacturing', 'Steel', 'Machining', 'Fasteners', 'Industrial Supplies'],
+  Community: ['Church', 'NGO', 'Sports Club', 'Retirement Village'],
   'Professional Services': ['Attorney', 'Accountant', 'Tax', 'Financial Advisor', 'Insurance', 'Estate Agent', 'Architect', 'Engineer', 'Bookkeeper', 'Web Design'],
   Retail: ['Clothing', 'Furniture', 'Hardware', 'Electronics', 'Grocery', 'Pet Shop', 'Florist', 'Jewellery', 'Sports', 'Liquor'],
   Education: ['Creche', 'Daycare', 'Tutor', 'Driving School', 'Training Centre', 'Music Lessons', 'Dance'],
@@ -216,45 +222,29 @@ export default function AddBusiness() {
       <Helmet>
         {buildPageMeta({
           title: 'Add Your Business \u2013 VaalHub',
-          description: 'List your Vaal Triangle business on VaalHub for free. Reach thousands of locals looking for services, restaurants, shops and more.',
+          description: 'List your Vaal Triangle business on VaalHub for free. Reach locals looking for services, restaurants, shops and more.',
           path: '/add-business',
         })}
       </Helmet>
 
-      {/* Hero */}
-      <div className="bg-gradient-to-r from-vaal-orange-500 to-vaal-orange-600 text-white py-14">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 rounded-full mb-4">
-            <svg className="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-            </svg>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-3">Add Your Business</h1>
-          <p className="text-xl text-white/90 max-w-xl mx-auto">
-            Get your business in front of thousands of Vaal Triangle residents — completely free.
-          </p>
-        </div>
-      </div>
-
-      {/* Benefits strip */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+      <section className="bg-white border-b border-black/5">
+        <div className="container-page py-6 sm:py-10">
+          <h1 className="text-[28px] sm:text-4xl font-extrabold">List your business free</h1>
+          <p className="mt-1 text-[15px] sm:text-lg text-ink-muted max-w-xl">Be found by people in the Vaal searching for what you do. It takes about three minutes.</p>
+          <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {[
-              { icon: '\uD83C\uDD93', label: 'Always Free', desc: 'No listing fees, ever' },
-              { icon: '\uD83D\uDCCD', label: 'Local Reach', desc: 'Thousands of Vaal residents' },
-              { icon: '\u26A1', label: 'Quick Setup', desc: 'Live within 1\u20132 business days' },
-            ].map((b) => (
-              <div key={b.label} className="flex flex-col items-center gap-1">
-                <span className="text-3xl">{b.icon}</span>
-                <p className="font-semibold text-gray-900 text-sm">{b.label}</p>
-                <p className="text-gray-500 text-xs">{b.desc}</p>
-              </div>
-            ))}
-          </div>
+              { icon: BadgeCheck, label: 'Always free', desc: 'No listing fees, ever' },
+              { icon: MapPin, label: 'Found by town and service', desc: 'Shown on your service and town pages' },
+              { icon: Clock, label: 'Live in 1 to 2 days', desc: 'We check every listing first' },
+            ].map(({ icon, label, desc }) => { const Icon = icon; return (
+              <li key={label} className="card flex items-center gap-3 p-3.5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-vaal-orange-50"><Icon className="h-5 w-5 text-vaal-orange-600" aria-hidden="true" /></span>
+                <span><span className="block text-[15px] font-semibold">{label}</span><span className="block text-[13px] text-ink-muted">{desc}</span></span>
+              </li>
+            ); })}
+          </ul>
         </div>
-      </div>
+      </section>
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
 
@@ -590,14 +580,14 @@ export default function AddBusiness() {
           <p className="text-sm text-blue-800">
             <span className="font-semibold">Already listed on VaalHub?</span>{' '}
             Find your business in the directory and click{' '}
-            <span className="font-semibold">"Claim this listing \u2192"</span>{' '}
+            <span className="font-semibold">"Claim this listing"</span>{' '}
             to take ownership of your page.
           </p>
           <Link
             to="/businesses"
             className="inline-block mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium underline underline-offset-2"
           >
-            Browse the directory \u2192
+            Browse the directory
           </Link>
         </div>
 

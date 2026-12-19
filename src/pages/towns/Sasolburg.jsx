@@ -9,57 +9,25 @@ const Sasolburg = () => {
   const history = townHistories.sasolburg;
 
   return (
-    <div className="bg-white">
-      {/* Hero Section */}
-      <div className="relative bg-gray-900 text-white">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
-          style={{
-            backgroundImage: 'url(https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200)',
-          }}
-        ></div>
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="max-w-3xl">
-            <p className="text-vaal-orange-400 font-medium mb-2">Town Guide</p>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">Sasolburg</h1>
-            <p className="text-xl text-gray-200">
-              Industrial Strength & Riverfront Leisure
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Advertisement - Shows after hero on mobile only */}
-      <div className="lg:hidden max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <div className="bg-white border border-gray-200 rounded-lg overflow-hidden max-w-md mx-auto">
-          <p className="text-xs text-gray-400 text-center py-1 bg-gray-50">Advertisement</p>
-          <div className="p-3">
-            <img
-              src="/ads/factorpro-logo.jpg"
-              alt="FactorPro Industrial Solutions & Supplies"
-              className="w-full h-auto max-h-32 object-contain"
-            />
-          </div>
-        </div>
-      </div>
-
+    <div>
       <TownBusinessStrip townName="Sasolburg" townSlug="sasolburg" />
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <h2 className="text-2xl font-extrabold mb-4">About Sasolburg</h2>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Main Article Content */}
           <div className="lg:col-span-2">
-            <div className="article-content prose prose-lg max-w-none">
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Overview</h2>
+            <div className="article-content max-w-none">
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Overview</h2>
                 <p>
                   Sasolburg is a planned industrial town developed around the Sasol chemical plants. Although located in the Free State, it is economically and socially integrated into the Vaal Triangle.
                 </p>
               </section>
 
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Historical Background</h2>
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Historical Background</h2>
                 <p>
                   Established in the 1950s, Sasolburg was built to support the country's synthetic fuel and chemical industries. Its planning prioritised infrastructure, residential comfort, and business efficiency.
                 </p>
@@ -77,14 +45,14 @@ const Sasolburg = () => {
               </section>
 
               <section className="mb-12 bg-gray-50 p-6 rounded-lg">
-                <h2 className="text-3xl font-bold mb-6">Location</h2>
+                <h2 className="text-xl font-bold mb-3">Location</h2>
                 <p>
                   While technically in the Free State province, Sasolburg forms an integral part of the Vaal Triangle economic region. It is connected to Vanderbijlpark and Vereeniging via major road networks along the Vaal River.
                 </p>
               </section>
 
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Things to Do in Sasolburg</h2>
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Things to Do in Sasolburg</h2>
                 <h3 className="text-2xl font-bold mb-4">Riverfront Leisure</h3>
                 <p>The Vaal River provides numerous recreational opportunities:</p>
                 <ul>
@@ -112,8 +80,8 @@ const Sasolburg = () => {
                 </ul>
               </section>
 
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Restaurants & Dining</h2>
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Restaurants & Dining</h2>
                 <p>Sasolburg offers a range of dining options:</p>
                 <ul>
                   <li>River-facing restaurants with scenic views</li>
@@ -124,7 +92,7 @@ const Sasolburg = () => {
               </section>
 
               <section className="mb-12 bg-vaal-orange-50 p-6 rounded-lg">
-                <h2 className="text-3xl font-bold mb-6">Local Businesses & Economy</h2>
+                <h2 className="text-xl font-bold mb-3">Local Businesses & Economy</h2>
                 <p>Sasolburg's economy is built around several key sectors:</p>
                 <ul>
                   <li><strong>Chemical and engineering services:</strong> Supporting the petrochemical industry</li>
@@ -134,8 +102,8 @@ const Sasolburg = () => {
                 </ul>
               </section>
 
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Living in Sasolburg</h2>
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Living in Sasolburg</h2>
                 <p>Residents of Sasolburg benefit from:</p>
                 <ul>
                   <li><strong>Well-planned suburbs:</strong> Organized residential areas with good infrastructure</li>
@@ -152,8 +120,8 @@ const Sasolburg = () => {
                 </ul>
               </section>
 
-              <section className="mb-12 bg-gray-50 p-6 rounded-lg border-l-4 border-vaal-orange-500">
-                <h2 className="text-3xl font-bold mb-6">Why Sasolburg Matters</h2>
+              <section className="mb-4 card p-5">
+                <h2 className="text-xl font-bold mb-3">Why Sasolburg Matters</h2>
                 <p>
                   Sasolburg represents a significant part of South Africa's industrial heritage and economic strength. As a planned industrial town, it demonstrates the relationship between industry, community, and regional development.
                 </p>
@@ -166,8 +134,8 @@ const Sasolburg = () => {
 
           {/* Sidebar */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 space-y-6">
-            <div className="bg-gray-50 p-6 rounded-lg">
+            <div className="lg:sticky lg:top-28 space-y-6">
+            <div className="card p-5">
               <h3 className="text-xl font-bold mb-4">Quick Facts</h3>
               <dl className="space-y-3 text-sm">
                 <div>
@@ -191,27 +159,10 @@ const Sasolburg = () => {
               <div className="mt-6 pt-6 border-t border-gray-200">
                 <h4 className="font-semibold mb-3">Explore More</h4>
                 <div className="space-y-2">
-                  <a href="/business" className="block text-vaal-orange-600 hover:text-vaal-orange-700">
-                    Local Businesses →
-                  </a>
-                  <a href="/events" className="block text-vaal-orange-600 hover:text-vaal-orange-700">
-                    Upcoming Events →
-                  </a>
-                  <a href="/towns/vanderbijlpark" className="block text-vaal-orange-600 hover:text-vaal-orange-700">
-                    Nearby Vanderbijlpark →
-                  </a>
+                  <a href="/businesses?location=Sasolburg" className="block font-semibold text-vaal-orange-700">All Sasolburg businesses</a>
+                  <a href="/businesses/services/plumber/sasolburg" className="block font-semibold text-vaal-orange-700">Plumbers in Sasolburg</a>
+                  <a href="/businesses/services/electrician/sasolburg" className="block font-semibold text-vaal-orange-700">Electricians in Sasolburg</a>
                 </div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-gray-200 rounded-lg overflow-hidden max-w-md mx-auto">
-              <p className="text-xs text-gray-400 text-center py-1 bg-gray-50">Advertisement</p>
-              <div className="p-3">
-                <img
-                  src="/ads/factorpro-logo.jpg"
-                  alt="FactorPro Industrial Solutions & Supplies"
-                  className="w-full h-auto max-h-32 object-contain"
-                />
               </div>
             </div>
             </div>
@@ -227,7 +178,7 @@ const Sasolburg = () => {
         onClose={() => setIsHistoryModalOpen(false)}
         title={history.title}
       >
-        <div className="prose prose-lg max-w-none">
+        <div className="max-w-none">
           {history.sections.map((section, index) => (
             <div key={index} className="mb-6">
               <h3 className="text-xl font-bold mb-3">{section.heading}</h3>

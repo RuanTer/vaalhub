@@ -67,18 +67,18 @@ export const TOWNS = [
 
 // Shown in the menu and on the homepage. Slugs must exist in pages/ServiceLanding.jsx
 export const POPULAR_SERVICES = [
-  { slug: 'plumber', label: 'Plumbers', icon: '🔧' },
-  { slug: 'electrician', label: 'Electricians', icon: '⚡' },
-  { slug: 'solar', label: 'Solar installers', icon: '☀️' },
-  { slug: 'mechanic', label: 'Mechanics', icon: '🚗' },
-  { slug: 'garden-service', label: 'Garden services', icon: '🌿' },
-  { slug: 'cleaning', label: 'Cleaning', icon: '🧽' },
-  { slug: 'security', label: 'Security', icon: '🛡️' },
-  { slug: 'building', label: 'Builders', icon: '🧱' },
-  { slug: 'hair-salon', label: 'Hair salons', icon: '💇' },
-  { slug: 'dentist', label: 'Dentists', icon: '🦷' },
-  { slug: 'attorney', label: 'Attorneys', icon: '⚖️' },
-  { slug: 'accountant', label: 'Accountants', icon: '📊' },
+  { slug: 'plumber', label: 'Plumbers' },
+  { slug: 'electrician', label: 'Electricians' },
+  { slug: 'solar', label: 'Solar installers' },
+  { slug: 'mechanic', label: 'Mechanics' },
+  { slug: 'garden-service', label: 'Garden services' },
+  { slug: 'cleaning', label: 'Cleaning' },
+  { slug: 'security', label: 'Security' },
+  { slug: 'building', label: 'Builders' },
+  { slug: 'hair-salon', label: 'Hair salons' },
+  { slug: 'dentist', label: 'Dentists' },
+  { slug: 'attorney', label: 'Attorneys' },
+  { slug: 'accountant', label: 'Accountants' },
 ];
 
 // Listing packages shown on /advertise. Change prices here in one place.

@@ -150,7 +150,7 @@ async function fetchAllArticles() {
 }
 
 async function main() {
-  console.log(`\n📰 News Pre-render Generator`);
+  console.log(`\nNews Pre-render Generator`);
   console.log(`   Site: ${SITE_URL}`);
   console.log(`   Out:  ${OUT_DIR}\n`);
 
@@ -158,7 +158,7 @@ async function main() {
   try {
     articles = await fetchAllArticles();
   } catch (err) {
-    console.error(`\n❌ Failed to fetch articles: ${err.message}`);
+    console.error(`\nFailed to fetch articles: ${err.message}`);
     console.error('   Make sure the API is running and API_URL is correct.');
     console.error('   Skipping news pre-render generation.\n');
     process.exit(0);
@@ -180,10 +180,10 @@ async function main() {
     const html = generateHtml(article);
     writeFileSync(join(dir, 'index.html'), html, 'utf8');
     written++;
-    console.log(`  ✅ news/${slug}/`);
+    console.log(`  news/${slug}/`);
   }
 
-  console.log(`\n✨ Done — ${written} news pre-renders written to public/news/\n`);
+  console.log(`\nDone — ${written} news pre-renders written to public/news/\n`);
 }
 
 main().catch(err => {

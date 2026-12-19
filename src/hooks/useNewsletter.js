@@ -48,7 +48,7 @@ export const useNewsletter = () => {
         const text = await response.text();
         console.log('Newsletter response text:', text);
         data = JSON.parse(text);
-      } catch (parseError) {
+      } catch {
         console.log('Could not parse response as JSON, assuming success');
         // If we can't parse JSON but the request succeeded, assume success
         if (response.ok) {

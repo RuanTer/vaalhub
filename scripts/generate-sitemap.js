@@ -1,50 +1,28 @@
 /**
- * Writes public/sitemap.xml from the exported data:
- * core pages, towns, service pages (per town), every published business
- * and published news articles. No server needed.
+ * Writes public/sitemap.xml: only pages worth indexing (empty service pages are left out).
  */
-import { writeFileSync, readFileSync } from 'fs';
+import { writeFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { loadData } from './load-data.js';
+import { SERVICE_PAGES } from '../src/config/services.js';
+import { TOWNS, pageUrl, bizPath, serviceMatches } from './seo-lib.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const SITE = process.env.SITE_URL || 'https://vaalhub.co.za';
-const OUT = resolve(__dirname, '..', 'public', 'sitemap.xml');
-
-const slugify = (s = '') => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'page';
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'sitemap.xml');
 const today = new Date().toISOString().slice(0, 10);
-
-const towns = ['vereeniging', 'vanderbijlpark', 'meyerton', 'sasolburg', 'sharpeville'];
-
-// Service slugs are defined in ServiceLanding.jsx; read them from the source
-const serviceSrc = readFileSync(resolve(__dirname, '..', 'src', 'pages', 'ServiceLanding.jsx'), 'utf8');
-const services = [...serviceSrc.matchAll(/\{\s*slug:\s*'([a-z0-9-]+)'/g)].map((m) => m[1]);
-
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const urls = [];
-const add = (path, priority = '0.6', changefreq = 'weekly', lastmod = today) =>
-  urls.push(`  <url><loc>${esc(SITE + path)}</loc><lastmod>${lastmod}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`);
+const add = (path, lastmod = today) => urls.push(`  <url><loc>${esc(pageUrl(path))}</loc><lastmod>${lastmod}</lastmod></url>`);
+const day = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : today);
 
-add('/', '1.0', 'daily');
-add('/businesses', '0.9', 'daily');
-add('/services', '0.8');
-add('/advertise', '0.7', 'monthly');
-add('/add-business', '0.7', 'monthly');
-add('/claim-business', '0.5', 'monthly');
-add('/news', '0.5', 'weekly');
-add('/contact', '0.4', 'monthly');
-towns.forEach((t) => add(`/towns/${t}`, '0.8'));
-services.forEach((s) => {
-  add(`/businesses/services/${s}`, '0.7');
-  towns.forEach((t) => add(`/businesses/services/${s}/${t}`, '0.6'));
+['/', '/businesses', '/services', '/towns', '/add-business', '/claim-business', '/advertise', '/news', '/contact'].forEach((p) => add(p));
+TOWNS.forEach((t) => add(`/towns/${t.slug}`));
+SERVICE_PAGES.forEach((s) => {
+  if (serviceMatches(s).length) add(`/businesses/services/${s.slug}`);
+  TOWNS.forEach((t) => { if (serviceMatches(s, t).length) add(`/businesses/services/${s.slug}/${t.slug}`); });
 });
-loadData('businesses').forEach((b) =>
-  add(`/businesses/${b.business_id}/${slugify(b.business_name)}`, b.featured_homepage ? '0.8' : '0.6', 'monthly'));
-loadData('news').forEach((n) => {
-  const lm = String(n.publish_date || n.created_date || today).slice(0, 10);
-  add(`/news/${n.slug || n.news_id}`, '0.4', 'monthly', /^\d{4}-\d{2}-\d{2}$/.test(lm) ? lm : today);
-});
+loadData('businesses').forEach((b) => add(bizPath(b), day(b.updated_date || b.created_date)));
+loadData('news').forEach((n) => add(`/news/${n.slug || n.news_id}`, day(n.publish_date || n.created_date)));
 
 writeFileSync(OUT, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 console.log(`sitemap.xml written with ${urls.length} URLs`);

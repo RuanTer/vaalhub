@@ -31,14 +31,14 @@ export default function ClaimBusiness() {
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Find your business first</h2>
             <p className="text-gray-600 mb-8">
               To claim a listing, open a business from the directory and click{' '}
-              <span className="font-semibold text-gray-800">"Claim this listing →"</span>{' '}
+              <span className="font-semibold text-gray-800">"Claim this listing"</span>{' '}
               at the bottom of the details panel.
             </p>
             <Link
               to="/businesses"
               className="inline-block bg-vaal-orange-500 hover:bg-vaal-orange-600 text-white font-semibold py-2.5 px-6 rounded-lg transition-colors duration-200"
             >
-              Browse Businesses →
+              Browse businesses
             </Link>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function ClaimBusiness() {
                   Submitting…
                 </>
               ) : (
-                'Submit Claim →'
+                'Submit claim'
               )}
             </button>
           </form>

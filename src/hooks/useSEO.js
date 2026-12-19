@@ -10,6 +10,7 @@
  */
 
 import React from 'react';
+import { businessSeo } from '../lib/businessSeo.js';
 
 const SITE_URL = 'https://vaalhub.co.za';
 const SITE_NAME = 'VaalHub';
@@ -79,7 +80,7 @@ export function buildKeywords(item) {
   // Significant words from headline/title
   const text = item.headline || item.title || item.name || '';
   text.split(/\s+/).forEach(raw => {
-    const word = raw.replace(/[^a-zA-Z\-]/g, '');
+    const word = raw.replace(/[^a-zA-Z-]/g, '');
     if (word.length >= 4 && !STOPWORDS.has(word.toLowerCase())) {
       // Title-case to match search intent
       parts.add(word.charAt(0).toUpperCase() + word.slice(1));
@@ -91,7 +92,7 @@ export function buildKeywords(item) {
   let sumCount = 0;
   summary.split(/\s+/).forEach(raw => {
     if (sumCount >= 5) return;
-    const word = raw.replace(/[^a-zA-Z\-]/g, '');
+    const word = raw.replace(/[^a-zA-Z-]/g, '');
     if (word.length >= 5 && !STOPWORDS.has(word.toLowerCase())) {
       parts.add(word.charAt(0).toUpperCase() + word.slice(1));
       sumCount++;
@@ -141,7 +142,7 @@ export function buildArticleMeta(article) {
   const rawDesc = article.summary ||
     (article.full_text || '').replace(/\[IMAGE:\d+\]/g, '').trim();
   const description = toDescription(rawDesc);
-  const url = `${SITE_URL}/news/${article.slug || article.news_id}`;
+  const url = `${SITE_URL}/news/${article.slug || article.news_id}/`;
   const image = article.image_url || DEFAULT_IMAGE;
   const publishDate = article.publish_date
     ? new Date(article.publish_date).toISOString()
@@ -294,175 +295,32 @@ export function buildEventMeta(event) {
 // ── Business SEO ──────────────────────────────────────────────────────────
 
 /** Resolve a possibly-relative URL to a full absolute URL */
-function absoluteUrl(rawUrl) {
-  if (!rawUrl) return null;
-  return rawUrl.startsWith('http') ? rawUrl : `${SITE_URL}${rawUrl}`;
-}
 
-export function buildBusinessMeta(business, overrideUrl) {
+export function buildBusinessMeta(business) {
   if (!business) return [];
-
-  const name = business.name || business.business_name;
-  const title = `${name} | VaalHub Business Directory`;
-
-  // Build a rich description: use provided description or synthesise one
-  const rawDesc = business.description
-    || `${name} is a local ${business.category || 'business'} based in ${business.area || 'the Vaal Triangle'}. Find contact details, hours and more on VaalHub.`;
-  const description = toDescription(rawDesc);
-
-  const url = overrideUrl || `${SITE_URL}/businesses`;
-
-  // Prefer the business logo; fall back to the VaalHub default banner
-  const image = absoluteUrl(business.logo_url) || absoluteUrl(business.google_photo_url) || DEFAULT_IMAGE;
-  const keywords = buildKeywords({ ...business, headline: name });
-
-  // Collect all online profiles into sameAs (deduped, truthy only)
-  const sameAsSet = new Set(
-    [business.website, business.facebook, business.instagram, business.source_url]
-      .map(u => absoluteUrl(u))
-      .filter(Boolean)
-  );
-  const sameAs = [...sameAsSet];
-
-  // Address region: Sasolburg is Free State, everything else is Gauteng
-  const addressRegion = (business.area === 'Sasolburg' || business.location === 'Sasolburg')
-    ? 'Free State'
-    : 'Gauteng';
-
-  const schema = {
-    '@context': 'https://schema.org',
-    '@type': mapBusinessCategory(business.category),
-    '@id': url,                              // canonical identifier for this entity
-    name,
-    description,
-    url: business.website || business.source_url || url,
-    image: image ? { '@type': 'ImageObject', url: image, caption: `${name} logo` } : undefined,
-    ...(business.phone   && { telephone: business.phone }),
-    ...(business.email   && { email: business.email }),
-    ...(sameAs.length    && { sameAs }),
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress:   business.address || '',
-      addressLocality: business.area || business.location || 'Vaal Triangle',
-      addressRegion,
-      addressCountry:  'ZA',
-    },
-    ...(business.operating_hours && { openingHours: business.operating_hours }),
-    ...(business.google_rating && {
-      aggregateRating: {
-        '@type':       'AggregateRating',
-        ratingValue:   String(business.google_rating),
-        reviewCount:   String(business.google_review_count || 1),
-        bestRating:    '5',
-        worstRating:   '1',
-      },
-    }),
-    areaServed: [
-      {
-        '@type': 'Place',
-        name: business.area || 'Vaal Triangle',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: business.area || 'Vaal Triangle',
-          addressRegion,
-          addressCountry: 'ZA',
-        },
-      },
-      {
-        '@type': 'GeoCircle',
-        geoMidpoint: {
-          '@type': 'GeoCoordinates',
-          latitude: -26.6735,
-          longitude: 27.9262,
-        },
-        geoRadius: '30000',
-      },
-    ],
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: -26.6735,
-      longitude: 27.9262,
-    },
-    ...(business.tags && {
-      hasOfferCatalog: {
-        '@type': 'OfferCatalog',
-        name: `Services by ${name}`,
-        itemListElement: business.tags.split(',').slice(0, 8).map(tag => ({
-          '@type': 'OfferCatalog',
-          name: tag.trim(),
-          itemListElement: [{
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: tag.trim(),
-              areaServed: {
-                '@type': 'Place',
-                name: business.area || 'Vaal Triangle',
-              },
-            },
-          }],
-        })),
-      },
-    }),
-    currenciesAccepted: 'ZAR',
-    inLanguage: 'en-ZA',
-  };
-
-  const crumbSchema = breadcrumbSchema([
-    { name: 'Home', url: '/' },
-    { name: 'Businesses', url: '/businesses' },
-    { name },
-  ]);
-
+  const { title, description, url, image, schema, breadcrumb, name } = businessSeo(business);
   return [
     e('title', { key: 'title' }, title),
-    e('meta', { key: 'desc',     name: 'description',    content: description }),
-    e('meta', { key: 'keywords', name: 'keywords',        content: keywords }),
-    e('meta', { key: 'robots',   name: 'robots',          content: 'index, follow' }),
-    e('link', { key: 'canonical', rel: 'canonical',        href: url }),
-    // Open Graph — 'website' is the safest type; bots respect it universally
-    e('meta', { key: 'og:type',        property: 'og:type',        content: 'website' }),
-    e('meta', { key: 'og:url',         property: 'og:url',         content: url }),
-    e('meta', { key: 'og:title',       property: 'og:title',       content: title }),
+    e('meta', { key: 'desc', name: 'description', content: description }),
+    e('meta', { key: 'robots', name: 'robots', content: 'index, follow, max-image-preview:large' }),
+    e('link', { key: 'canonical', rel: 'canonical', href: url }),
+    e('meta', { key: 'og:type', property: 'og:type', content: 'business.business' }),
+    e('meta', { key: 'og:url', property: 'og:url', content: url }),
+    e('meta', { key: 'og:title', property: 'og:title', content: title }),
     e('meta', { key: 'og:description', property: 'og:description', content: description }),
-    e('meta', { key: 'og:image',       property: 'og:image',       content: image }),
-    e('meta', { key: 'og:image:alt',   property: 'og:image:alt',   content: `${name} logo` }),
-    e('meta', { key: 'og:site_name',   property: 'og:site_name',   content: SITE_NAME }),
-    e('meta', { key: 'og:locale',      property: 'og:locale',      content: 'en_ZA' }),
-    // Twitter / X card
-    e('meta', { key: 'tw:card',      name: 'twitter:card',        content: 'summary_large_image' }),
-    e('meta', { key: 'tw:site',      name: 'twitter:site',        content: TWITTER_HANDLE }),
-    e('meta', { key: 'tw:title',     name: 'twitter:title',       content: title }),
-    e('meta', { key: 'tw:desc',      name: 'twitter:description', content: description }),
-    e('meta', { key: 'tw:image',     name: 'twitter:image',       content: image }),
-    e('meta', { key: 'tw:image:alt', name: 'twitter:image:alt',   content: `${name} logo` }),
-    // JSON-LD
-    jsonLd(schema,     'json-ld-business'),
-    jsonLd(crumbSchema,'json-ld-breadcrumb'),
+    e('meta', { key: 'og:image', property: 'og:image', content: image }),
+    e('meta', { key: 'og:image:alt', property: 'og:image:alt', content: `${name} logo` }),
+    e('meta', { key: 'og:site_name', property: 'og:site_name', content: SITE_NAME }),
+    e('meta', { key: 'og:locale', property: 'og:locale', content: 'en_ZA' }),
+    e('meta', { key: 'tw:card', name: 'twitter:card', content: 'summary' }),
+    e('meta', { key: 'tw:title', name: 'twitter:title', content: title }),
+    e('meta', { key: 'tw:desc', name: 'twitter:description', content: description }),
+    e('meta', { key: 'tw:image', name: 'twitter:image', content: image }),
+    jsonLd(schema, 'json-ld-business'),
+    jsonLd(breadcrumb, 'json-ld-breadcrumb'),
   ];
 }
 
-function mapBusinessCategory(category) {
-  const map = {
-    Restaurant:    'FoodEstablishment',
-    Retail:        'Store',
-    Healthcare:    'MedicalOrganization',
-    Entertainment: 'EntertainmentBusiness',
-    Automotive:    'AutomotiveBusiness',
-    Education:     'EducationalOrganization',
-    'Real Estate': 'RealEstateAgent',
-    Financial:     'FinancialService',
-    Construction:  'HomeAndConstructionBusiness',
-  };
-  return map[category] || 'LocalBusiness';
-}
-
-// ── ItemList SEO (listing pages) ──────────────────────────────────────────
-
-/**
- * Build an ItemList JSON-LD schema for listing pages (news, events, businesses).
- * items: array of { name/headline/title, url } objects
- */
 export function buildItemListSchema(items = [], listName, listUrl) {
   if (!items.length) return null;
   return {
@@ -630,7 +488,7 @@ export function buildPageMeta({ title, description, path, image, keywords }) {
   const desc =
     description ||
     'Find trusted local businesses across the Vaal Triangle: Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.';
-  const url = `${SITE_URL}${path || ''}`;
+  const url = path && path !== '/' ? `${SITE_URL}${path.replace(/\/+$/, '')}/` : `${SITE_URL}/`;
   const img = image || DEFAULT_IMAGE;
   const kw = keywords ||
     'Vaal Triangle, Vereeniging, Vanderbijlpark, Meyerton, Sasolburg, Sharpeville, local businesses, business directory, VaalHub';

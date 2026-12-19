@@ -1,32 +1,35 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { BrowserRouter, MemoryRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+
+// The review preview runs inside a Claude page, where the address bar can't be used.
+const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter;
+import { useEffect, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
 
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
 // Pages
 import Home from './pages/Home';
-import News from './pages/News';
-import NewsDetail from './pages/NewsDetail';
+const News = lazy(() => import('./pages/News'));
+const NewsDetail = lazy(() => import('./pages/NewsDetail'));
 import Businesses from './pages/Businesses';
-import ClaimBusiness from './pages/ClaimBusiness';
-import AddBusiness from './pages/AddBusiness';
+const ClaimBusiness = lazy(() => import('./pages/ClaimBusiness'));
+const AddBusiness = lazy(() => import('./pages/AddBusiness'));
 import BusinessDetail from './pages/BusinessDetail';
-import UpdateListing from './pages/UpdateListing';
-import ServicesIndex from './pages/ServicesIndex';
-import TownsIndex from './pages/TownsIndex';
-import Advertise from './pages/Advertise';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
-import Subscribe from './pages/Subscribe';
-import Contact from './pages/Contact';
+const UpdateListing = lazy(() => import('./pages/UpdateListing'));
+const ServicesIndex = lazy(() => import('./pages/ServicesIndex'));
+const TownsIndex = lazy(() => import('./pages/TownsIndex'));
+const Advertise = lazy(() => import('./pages/Advertise'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Subscribe = lazy(() => import('./pages/Subscribe'));
+const Contact = lazy(() => import('./pages/Contact'));
 import ServiceLanding from './pages/ServiceLanding';
-import NotFound from './pages/NotFound';
-import Vereeniging from './pages/towns/Vereeniging';
-import Vanderbijlpark from './pages/towns/Vanderbijlpark';
-import Meyerton from './pages/towns/Meyerton';
-import Sharpeville from './pages/towns/Sharpeville';
-import Sasolburg from './pages/towns/Sasolburg';
+const NotFound = lazy(() => import('./pages/NotFound'));
+const Vereeniging = lazy(() => import('./pages/towns/Vereeniging'));
+const Vanderbijlpark = lazy(() => import('./pages/towns/Vanderbijlpark'));
+const Meyerton = lazy(() => import('./pages/towns/Meyerton'));
+const Sharpeville = lazy(() => import('./pages/towns/Sharpeville'));
+const Sasolburg = lazy(() => import('./pages/towns/Sasolburg'));
 
 /*
  * Business-first structure (December 2026).
@@ -46,6 +49,7 @@ function AppInner() {
 
   return (
     <Layout>
+      <Suspense fallback={<div className="container-page py-10" aria-busy="true"><div className="h-8 w-1/2 rounded bg-gray-200 animate-pulse" /></div>}>
       <Routes>
         <Route path="/" element={<Home />} />
 
@@ -98,6 +102,7 @@ function AppInner() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </Layout>
   );
 }

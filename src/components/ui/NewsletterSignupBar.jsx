@@ -166,7 +166,7 @@ export default function NewsletterSignupBar() {
         {/* Error message — shown below form */}
         {isError && !isSuccess && (
           <p className="mt-3 text-center text-sm font-medium text-white/90">
-            ⚠️ Something went wrong. Please try again.
+            Something went wrong. Please try again.
           </p>
         )}
 
