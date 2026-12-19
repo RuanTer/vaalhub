@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import Header from './Header';
+import PromoBar from './PromoBar';
 import Footer from './Footer';
 import BackBar from './BackBar';
 import BottomNav from './BottomNav';
@@ -46,6 +47,7 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollManager />
+      <PromoBar />
       <Header />
       <BackBar />
       <main className="flex-grow pb-20 lg:pb-0">{children}</main>

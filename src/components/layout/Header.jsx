@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Search, ChevronDown, ChevronRight } from 'lucide-react';
 import { TOWNS, POPULAR_SERVICES } from '../../config/constants';
@@ -40,15 +40,22 @@ export default function Header() {
   const { pathname } = useLocation();
   // The menu belongs to the page it was opened on, so it closes by itself after a link is tapped.
   const [openOn, setOpenOn] = useState(null);
+  const [menuTop, setMenuTop] = useState(56);
+  const headerRef = useRef(null);
   const open = openOn === pathname;
-  const setOpen = (fn) => setOpenOn((fn(open) ? pathname : null));
+  const setOpen = (fn) => {
+    const next = fn(open);
+    // The menu starts right under the header, wherever it is (the promo bar above it may still be on screen).
+    if (next && headerRef.current) setMenuTop(Math.round(headerRef.current.getBoundingClientRect().bottom));
+    setOpenOn(next ? pathname : null);
+  };
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-black/5 bg-white">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-black/5 bg-white">
       <div className="container-page flex h-14 items-center justify-between gap-3">
         <Logo />
 
@@ -96,7 +103,7 @@ export default function Header() {
 
       {/* Phone menu */}
       {open && (
-        <div className="lg:hidden fixed inset-x-0 top-14 bottom-0 z-50 overflow-y-auto bg-white animate-fade-in">
+        <div className="lg:hidden fixed inset-x-0 bottom-0 z-50 overflow-y-auto bg-white animate-fade-in" style={{ top: menuTop }}>
           <div className="container-page py-4 pb-28 space-y-6">
             <section>
               <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-ink-muted">Popular services</h2>
