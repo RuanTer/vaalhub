@@ -113,7 +113,7 @@ export const PACKAGES = [
     name: 'Sponsor',
     price: 'Quote',
     period: '',
-    features: ['Sponsor banner across the site', 'Sponsored article about your business', 'Mention in the Vaal Hub newsletter'],
+    features: ['Sponsor banner across the site', 'Mention in the Vaal Hub newsletter'],
     cta: { label: 'Ask for a quote', package: 'Sponsor' },
   },
 ];
