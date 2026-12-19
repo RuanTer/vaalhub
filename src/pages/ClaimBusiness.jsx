@@ -139,7 +139,7 @@ export default function ClaimBusiness() {
           <p className="text-gray-600">
             Claiming{' '}
             <span className="font-semibold text-gray-800">"{businessName}"</span>{' '}
-            on VaalHub. Once approved you'll be able to update your business information directly.
+            on VaalHub. Once we've confirmed it's yours, your listing shows the Verified badge.
           </p>
         </div>
 
@@ -148,9 +148,9 @@ export default function ClaimBusiness() {
           <h3 className="font-semibold text-orange-900 mb-3">How it works</h3>
           <ol className="space-y-1.5 text-sm text-orange-800">
             <li className="flex gap-2"><span className="font-bold">1.</span> Fill in the form below</li>
-            <li className="flex gap-2"><span className="font-bold">2.</span> Click the verification link sent to your email</li>
-            <li className="flex gap-2"><span className="font-bold">3.</span> Our team reviews your claim (1–2 business days)</li>
-            <li className="flex gap-2"><span className="font-bold">4.</span> Receive your business portal login credentials</li>
+            <li className="flex gap-2"><span className="font-bold">2.</span> We call or WhatsApp the number on the listing to confirm it's yours</li>
+            <li className="flex gap-2"><span className="font-bold">3.</span> Your listing gets the Verified badge, usually within 1–2 business days</li>
+            <li className="flex gap-2"><span className="font-bold">4.</span> Send us changes any time with "Update details" on your listing</li>
           </ol>
         </div>
 

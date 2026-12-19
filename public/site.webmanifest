@@ -3,7 +3,7 @@
   "short_name": "VaalHub",
   "description": "Vaal Triangle business directory",
   "start_url": "/",
-  "display": "standalone",
+  "display": "browser",
   "background_color": "#f6f5f2",
   "theme_color": "#ea580c",
   "icons": [
