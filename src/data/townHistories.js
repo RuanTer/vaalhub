@@ -70,25 +70,6 @@ The town itself was proclaimed in 1949 and became municipal in 1952. Dr van der 
       },
     ],
   },
-  sharpeville: {
-    title: "Sharpeville - In-Depth Historical Significance",
-    sections: [
-      {
-        heading: "Establishment",
-        content: `Sharpeville, one of the oldest townships in the Vaal Triangle, was named after John Lillie Sharpe, a Scottish businessman and mayor of Vereeniging in the 1930s. It was created to relocate black residents from areas near Vereeniging, reflecting apartheid spatial policies.`,
-      },
-      {
-        heading: "1960 Sharpeville Massacre",
-        content: `Sharpeville's most defining historical event occurred on 21 March 1960, when unarmed protestors demonstrating against apartheid pass laws were shot by police. 69 people were killed and at least 180 wounded. This massacre ignited national and international outrage and accelerated the struggle against apartheid.`,
-      },
-      {
-        heading: "Legacy & Human Rights Precinct",
-        content: `The Sharpeville Human Rights Precinct was later established to commemorate those events and South Africa's broader human rights journey. Nelson Mandela signed South Africa's post-apartheid Constitution in Sharpeville on 10 December 1996, affirming its symbolic importance.
-
-Sharpeville is now a key site for heritage tourism and educational exploration of apartheid's impact and South Africa's democratic transition.`,
-      },
-    ],
-  },
   sasolburg: {
     title: "Sasolburg - Historical Context",
     sections: [

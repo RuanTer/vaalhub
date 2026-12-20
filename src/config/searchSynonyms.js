@@ -96,6 +96,7 @@ export const STOP_WORDS = new Set([
 /** Town names and the ways people write them. Values must match a listing's `location`. */
 export const TOWN_ALIASES = {
   vereeniging: 'Vereeniging', vereniging: 'Vereeniging', 'vereeniging central': 'Vereeniging',
+  sharpeville: 'Vanderbijlpark', // folded into Vanderbijlpark on the site (Dec 2026)
   vanderbijlpark: 'Vanderbijlpark', vanderbijl: 'Vanderbijlpark', vdbp: 'Vanderbijlpark', vdb: 'Vanderbijlpark', 'vanderbijl park': 'Vanderbijlpark',
   meyerton: 'Meyerton', meyer: 'Meyerton', midvaal: 'Meyerton',
   sasolburg: 'Sasolburg', sasol: 'Sasolburg',

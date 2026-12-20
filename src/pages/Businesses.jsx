@@ -105,7 +105,7 @@ export default function Businesses() {
       <Helmet>
         {buildPageMeta({
           title: filters.location ? `Businesses in ${filters.location}` : 'Business Directory: Vaal Triangle',
-          description: 'Search local businesses across Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville: trades, health, cars, food, shops and professional services.',
+          description: 'Search local businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg: trades, health, cars, food, shops and professional services.',
           path: '/businesses',
         })}
       </Helmet>

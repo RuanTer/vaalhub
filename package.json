@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "prerenders": "node scripts/generate-business-prerenders.js && node scripts/generate-town-prerenders.js && node scripts/generate-service-prerenders.js && node scripts/generate-static-prerenders.js && node scripts/generate-sitemap.js",
+    "prerenders": "node scripts/generate-business-prerenders.js && node scripts/generate-town-prerenders.js && node scripts/generate-service-prerenders.js && node scripts/generate-static-prerenders.js && node scripts/generate-redirects.js && node scripts/generate-sitemap.js",
     "postbuild": "node scripts/inject-prerenders.js",
     "build:full": "npm run prerenders && npm run build"
   },

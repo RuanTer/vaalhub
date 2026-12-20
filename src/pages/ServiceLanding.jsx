@@ -29,7 +29,6 @@ const LOCATIONS = [
   { slug: 'sebokeng',       label: 'Sebokeng',        region: 'Gauteng'    },
   { slug: 'evaton',         label: 'Evaton',          region: 'Gauteng'    },
   { slug: 'heidelberg',     label: 'Heidelberg',      region: 'Gauteng'    },
-  { slug: 'sharpeville',    label: 'Sharpeville',     region: 'Gauteng'    },
   { slug: 'walkerville',    label: 'Walkerville',     region: 'Gauteng'    },
   { slug: 'three-rivers',   label: 'Three Rivers',    region: 'Gauteng'    },
 ];
@@ -174,7 +173,7 @@ export default function ServiceLanding() {
         { q: `How do I choose the best ${serviceName.toLowerCase()} in ${locationName}?`, a: `Check Google reviews, verify contact details, and compare multiple ${serviceName.toLowerCase()} providers on VaalHub to find the best fit for your needs in ${locationName}.` },
       ]
     : [
-        { q: `Where can I find a ${serviceName.toLowerCase()} in the Vaal Triangle?`, a: `VaalHub lists ${serviceName.toLowerCase()} businesses across Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Browse our directory to compare options.` },
+        { q: `Where can I find a ${serviceName.toLowerCase()} in the Vaal Triangle?`, a: `VaalHub lists ${serviceName.toLowerCase()} businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Browse our directory to compare options.` },
         { q: `How do I choose the best ${serviceName.toLowerCase()} in the Vaal Triangle?`, a: `Compare reviews, check verified status, and contact multiple providers through VaalHub to find the right ${serviceName.toLowerCase()} for your needs.` },
         { q: `Are there verified ${serviceName.toLowerCase()} businesses on VaalHub?`, a: `Yes, VaalHub features verified businesses with confirmed contact details and Google reviews to help you make informed decisions.` },
       ];
@@ -252,7 +251,7 @@ export default function ServiceLanding() {
   const heading = locationInfo ? `${serviceName} in ${locationName}` : `${serviceName} in the Vaal Triangle`;
   const intro = locationInfo
     ? `Local ${serviceName.toLowerCase()} businesses in ${locationName}. Tap a business to see contact details, reviews and directions.`
-    : `${serviceName} businesses across Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Pick a town to narrow it down.`;
+    : `${serviceName} businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Pick a town to narrow it down.`;
   const Icon = serviceIcon(serviceSlug);
   const pill = (active) => (active ? 'chip-active' : 'chip');
 

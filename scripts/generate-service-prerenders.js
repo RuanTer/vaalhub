@@ -21,7 +21,7 @@ for (const s of SERVICE_PAGES) {
 
   writePage(OUT, `/businesses/services/${s.slug}`, {
     title: `${label} in the Vaal Triangle${all.length ? ` (${all.length} listed)` : ''} | VaalHub`,
-    description: `Find ${lower} in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. ${all.length ? `${all.length} local businesses with phone numbers and directions.` : 'Local businesses with phone numbers and directions.'}`,
+    description: `Find ${lower} in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. ${all.length ? `${all.length} local businesses with phone numbers and directions.` : 'Local businesses with phone numbers and directions.'}`,
     noindex: all.length === 0,
     jsonLd: [
       breadcrumbLd([['Home', '/'], ['Services', '/services'], [label, `/businesses/services/${s.slug}`]]),

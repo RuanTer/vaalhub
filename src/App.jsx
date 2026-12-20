@@ -1,9 +1,15 @@
-import { BrowserRouter, MemoryRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 
 // The review preview runs inside a Claude page, where the address bar can't be used.
 const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter;
 import { useEffect, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
+
+/** /businesses/services/<service>/sharpeville now lives at the Vanderbijlpark page for that service. */
+function ServiceTownMoved() {
+  const { service } = useParams();
+  return <Navigate to={`/businesses/services/${service}/vanderbijlpark`} replace />;
+}
 
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
 
@@ -26,7 +32,6 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const Vereeniging = lazy(() => import('./pages/towns/Vereeniging'));
 const Vanderbijlpark = lazy(() => import('./pages/towns/Vanderbijlpark'));
 const Meyerton = lazy(() => import('./pages/towns/Meyerton'));
-const Sharpeville = lazy(() => import('./pages/towns/Sharpeville'));
 const Sasolburg = lazy(() => import('./pages/towns/Sasolburg'));
 
 /*
@@ -64,7 +69,9 @@ function AppInner() {
         <Route path="/towns/vereeniging" element={<Vereeniging />} />
         <Route path="/towns/vanderbijlpark" element={<Vanderbijlpark />} />
         <Route path="/towns/meyerton" element={<Meyerton />} />
-        <Route path="/towns/sharpeville" element={<Sharpeville />} />
+        {/* Sharpeville was folded into Vanderbijlpark (Dec 2026); old links still work */}
+        <Route path="/towns/sharpeville" element={<Navigate to="/towns/vanderbijlpark" replace />} />
+        <Route path="/businesses/services/:service/sharpeville" element={<ServiceTownMoved />} />
         <Route path="/towns/sasolburg" element={<Sasolburg />} />
 
         {/* For business owners */}

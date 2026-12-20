@@ -14,7 +14,7 @@ export default function TownsIndex() {
 
   return (
     <div>
-      <Helmet>{buildPageMeta({ title: 'Businesses by town', description: 'Find local businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.', path: '/towns' })}</Helmet>
+      <Helmet>{buildPageMeta({ title: 'Businesses by town', description: 'Find local businesses in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.', path: '/towns' })}</Helmet>
       <section className="bg-white border-b border-black/5">
         <div className="container-page py-5 sm:py-8">
           <h1 className="text-2xl sm:text-3xl font-extrabold">Businesses by town</h1>

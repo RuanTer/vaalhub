@@ -56,7 +56,7 @@ function escapeHtml(str) {
 
 // ── HTML generator ────────────────────────────────────────────────────────────
 
-const TOWN_SLUGS = ['vereeniging', 'vanderbijlpark', 'meyerton', 'sasolburg', 'sharpeville'];
+const TOWN_SLUGS = ['vereeniging', 'vanderbijlpark', 'meyerton', 'sasolburg'];
 const SERVICE_TAGS = Object.fromEntries(SERVICE_PAGES.map((s) => [s.searchTag, s]));
 
 function generateHtml(biz) {

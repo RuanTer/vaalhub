@@ -23,7 +23,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <p className="text-xl font-extrabold"><span>Vaal</span><span className="text-vaal-orange-500">Hub</span></p>
             <p className="mt-2 text-[15px] text-white/70">
-              The Vaal Triangle business directory. Find trusted local businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.
+              The Vaal Triangle business directory. Find trusted local businesses in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.
             </p>
             <form onSubmit={subscribe} className="mt-4 flex gap-2">
               <label htmlFor="footer-email" className="sr-only">Email address</label>

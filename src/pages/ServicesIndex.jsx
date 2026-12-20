@@ -16,7 +16,7 @@ export default function ServicesIndex() {
 
   return (
     <div>
-      <Helmet>{buildPageMeta({ title: 'Services in the Vaal Triangle', description: 'Every service listed on Vaal Hub, from plumbers and electricians to dentists and caterers, in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.', path: '/services' })}</Helmet>
+      <Helmet>{buildPageMeta({ title: 'Services in the Vaal Triangle', description: 'Every service listed on Vaal Hub, from plumbers and electricians to dentists and caterers, in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.', path: '/services' })}</Helmet>
 
       <section className="bg-white border-b border-black/5">
         <div className="container-page py-5 sm:py-8">

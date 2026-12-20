@@ -56,7 +56,6 @@ const AREA_ALIASES = {
   Vanderbijlpark: ['Vanderbijlpark', 'VDP', 'Vaal Triangle'],
   Meyerton:       ['Meyerton', 'Midvaal', 'Vaal Triangle'],
   Sasolburg:      ['Sasolburg', 'Zamdela', 'Vaal Triangle'],
-  Sharpeville:    ['Sharpeville', 'Vereeniging', 'Vaal Triangle'],
   'Vaal Triangle':['Vaal Triangle'],
 };
 
@@ -487,11 +486,11 @@ export function buildPageMeta({ title, description, path, image, keywords }) {
     : 'VaalHub - Vaal Triangle Business Directory';
   const desc =
     description ||
-    'Find trusted local businesses across the Vaal Triangle: Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.';
+    'Find trusted local businesses across the Vaal Triangle: Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.';
   const url = path && path !== '/' ? `${SITE_URL}${path.replace(/\/+$/, '')}/` : `${SITE_URL}/`;
   const img = image || DEFAULT_IMAGE;
   const kw = keywords ||
-    'Vaal Triangle, Vereeniging, Vanderbijlpark, Meyerton, Sasolburg, Sharpeville, local businesses, business directory, VaalHub';
+    'Vaal Triangle, Vereeniging, Vanderbijlpark, Meyerton, Sasolburg, local businesses, business directory, VaalHub';
 
   return [
     e('title', { key: 'title' }, fullTitle),

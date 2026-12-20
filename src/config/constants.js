@@ -52,12 +52,6 @@ export const TOWNS = [
     shortDesc: 'Gateway to the Vaal Triangle'
   },
   { 
-    name: 'Sharpeville', 
-    slug: 'sharpeville', 
-    path: '/towns/sharpeville',
-    shortDesc: 'Site of historic 1960 massacre'
-  },
-  { 
     name: 'Sasolburg', 
     slug: 'sasolburg', 
     path: '/towns/sasolburg',

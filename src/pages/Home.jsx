@@ -35,7 +35,7 @@ export default function Home() {
       <Helmet>
         {buildPageMeta({
           title: 'Vaal Triangle Business Directory',
-          description: 'Find trusted local businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Plumbers, electricians, mechanics, salons and more.',
+          description: 'Find trusted local businesses in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Plumbers, electricians, mechanics, salons and more.',
           path: '/',
         })}
       </Helmet>
@@ -51,7 +51,7 @@ export default function Home() {
             Find a trusted local business in the Vaal
           </h1>
           <p className="mt-2 text-[15px] sm:text-lg text-ink-muted max-w-2xl">
-            {stats?.businesses ? `${stats.businesses.toLocaleString()} businesses` : 'Local businesses'} in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.
+            {stats?.businesses ? `${stats.businesses.toLocaleString()} businesses` : 'Local businesses'} in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.
           </p>
 
           <div className="mt-5 max-w-2xl">

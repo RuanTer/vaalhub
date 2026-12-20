@@ -16,7 +16,6 @@ export const TOWNS = [
   { slug: 'vanderbijlpark', name: 'Vanderbijlpark', region: 'Gauteng' },
   { slug: 'meyerton', name: 'Meyerton', region: 'Gauteng' },
   { slug: 'sasolburg', name: 'Sasolburg', region: 'Free State' },
-  { slug: 'sharpeville', name: 'Sharpeville', region: 'Gauteng' },
 ];
 
 export const slugify = (s = '') => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'business';

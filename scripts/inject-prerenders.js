@@ -39,7 +39,7 @@ let done = 0;
 let skipped = 0;
 for (const file of walk(dist)) {
   const html = readFileSync(file, 'utf8');
-  if (html.includes('<!--prerender-body-->') || html.includes('id="root"')) { skipped++; continue; }
+  if (html.includes('<!--prerender-body-->') || html.includes('id="root"') || html.includes('<!--redirect-->')) { skipped++; continue; }
   const head = (html.match(/<head>([\s\S]*?)<\/head>/i) || [])[1];
   if (!head) { skipped++; continue; }
   let body = (html.match(/<body>([\s\S]*?)<\/body>/i) || [])[1] || '';

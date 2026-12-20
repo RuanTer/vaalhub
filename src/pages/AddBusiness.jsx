@@ -14,7 +14,7 @@ const CATEGORIES = [
 ];
 
 const LOCATIONS = [
-  'Vereeniging', 'Vanderbijlpark', 'Meyerton', 'Sasolburg', 'Sharpeville',
+  'Vereeniging', 'Vanderbijlpark', 'Meyerton', 'Sasolburg',
 ];
 
 const CATEGORY_TAGS = {

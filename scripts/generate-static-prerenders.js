@@ -18,13 +18,13 @@ const serviceLinks = `<ul>${live.map((s) => `<li><a href="/businesses/services/$
 
 const pages = [
   ['/businesses', 'Vaal Triangle Business Directory: Search Local Businesses | VaalHub',
-    `Search ${total} local businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville. Trades, health, cars, food, shops and professional services.`,
+    `Search ${total} local businesses in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Trades, health, cars, food, shops and professional services.`,
     `<h1>Vaal Triangle business directory</h1><p>${total} businesses listed.</p><h2>Towns</h2>${townLinks}<h2>Services</h2>${serviceLinks}`],
   ['/services', 'Services in the Vaal Triangle | VaalHub',
     'Every service listed on VaalHub, from plumbers and electricians to dentists and caterers, across the Vaal Triangle.',
     `<h1>Services in the Vaal Triangle</h1>${serviceLinks}`],
   ['/towns', 'Businesses by Town in the Vaal Triangle | VaalHub',
-    'Find local businesses in Vereeniging, Vanderbijlpark, Meyerton, Sasolburg and Sharpeville.',
+    'Find local businesses in Vereeniging, Vanderbijlpark, Meyerton and Sasolburg.',
     `<h1>Businesses by town</h1>${townLinks}`],
   ['/add-business', 'List Your Business Free in the Vaal Triangle | VaalHub',
     'Add your Vaal Triangle business to VaalHub for free. Customers find you by service and town and can call or WhatsApp you in one tap.',
