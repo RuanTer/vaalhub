@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { BadgeCheck, ChevronRight, Star, MapPin } from 'lucide-react';
+import { trackFeaturedShown } from '../../lib/track';
 import { businessImage, cleanText } from '../../lib/business';
 import { useOpenBusiness } from './openBusiness';
 
@@ -38,15 +40,32 @@ function Rating({ biz }) {
  * variant "row" (default): image left, details right. Best for scrolling on a phone.
  * variant "tile": image on top, for horizontal strips.
  */
+/** Counts a featured card as "shown" once at least half of it is on screen. */
+function useShown(biz, active) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!active || !el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { trackFeaturedShown(biz); io.disconnect(); }
+    }, { threshold: 0.5 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [biz, active]);
+  return ref;
+}
+
 export default function BusinessCard({ biz, variant = 'row', featured = false }) {
   const open = useOpenBusiness();
   const isFeatured = featured || biz.featured_homepage === 1;
+  const shownRef = useShown(biz, isFeatured);
   const verified = biz.is_verified === 1;
   const meta = [biz.category, biz.location].filter(Boolean).join(' · ');
 
   if (variant === 'tile') {
     return (
       <button
+        ref={shownRef}
         type="button"
         onClick={() => open(biz)}
         className="card group w-full min-w-0 text-left overflow-hidden flex flex-col transition-shadow hover:shadow-lift active:scale-[.98] transition-transform"
@@ -68,6 +87,7 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
 
   return (
     <button
+      ref={shownRef}
       type="button"
       onClick={() => open(biz)}
       className={`card w-full min-w-0 text-left p-3 flex gap-3.5 items-center transition-shadow hover:shadow-lift active:scale-[.99] transition-transform ${

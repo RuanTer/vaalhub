@@ -3,7 +3,7 @@
  * In GA4: Reports > Engagement > Events, then filter by business_name
  * to show an owner how many calls, WhatsApp taps and website visits came from Vaal Hub.
  */
-export function trackBusinessAction(action, business) {
+export function trackBusinessAction(action, business, extra = {}) {
   try {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', action, {
@@ -11,6 +11,7 @@ export function trackBusinessAction(action, business) {
         business_name: business?.business_name,
         business_category: business?.category,
         business_town: business?.location,
+        ...extra,
       });
     }
   } catch {
@@ -36,4 +37,18 @@ export function whatsappLink(phone, text = '') {
   if (digits.startsWith('0')) digits = '27' + digits.slice(1);
   if (!/^27[6-8]\d{8}$/.test(digits)) return null; // SA mobiles start 06, 07 or 08
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+}
+
+/**
+ * "Times shown" for paid listings: counts a featured business once per page visit,
+ * when at least half of its card is on screen. Shows in GA4 as featured_impression.
+ */
+const shownOn = { path: '', ids: new Set() };
+export function trackFeaturedShown(business) {
+  if (typeof window === 'undefined' || !business?.business_id) return;
+  const path = window.location.pathname + window.location.search;
+  if (shownOn.path !== path) { shownOn.path = path; shownOn.ids = new Set(); }
+  if (shownOn.ids.has(business.business_id)) return;
+  shownOn.ids.add(business.business_id);
+  trackBusinessAction('featured_impression', business, { page_path: window.location.pathname });
 }
