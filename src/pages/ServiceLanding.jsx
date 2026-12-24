@@ -26,11 +26,6 @@ const LOCATIONS = [
   { slug: 'vanderbijlpark', label: 'Vanderbijlpark',  region: 'Gauteng'    },
   { slug: 'meyerton',       label: 'Meyerton',        region: 'Gauteng'    },
   { slug: 'sasolburg',      label: 'Sasolburg',       region: 'Free State' },
-  { slug: 'sebokeng',       label: 'Sebokeng',        region: 'Gauteng'    },
-  { slug: 'evaton',         label: 'Evaton',          region: 'Gauteng'    },
-  { slug: 'heidelberg',     label: 'Heidelberg',      region: 'Gauteng'    },
-  { slug: 'walkerville',    label: 'Walkerville',     region: 'Gauteng'    },
-  { slug: 'three-rivers',   label: 'Three Rivers',    region: 'Gauteng'    },
 ];
 
 const SERVICE_MAP = Object.fromEntries(SERVICE_PAGES.map(s => [s.slug, s]));

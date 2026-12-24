@@ -153,7 +153,7 @@ export default function AddBusiness() {
         instagram: normalizeUrl(form.instagram),
         tags: selectedTags.join(','),
         recaptchaToken: token || '',
-      }, [logo, pdf, ...photos]);
+      }, [logo && new File([logo], `logo - ${logo.name}`, { type: logo.type }), pdf, ...photos]);
 
       if (data.success !== false) {
         setStatus('success');

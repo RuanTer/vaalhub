@@ -5,10 +5,14 @@ const Router = import.meta.env.VITE_PREVIEW ? MemoryRouter : BrowserRouter;
 import { useEffect, lazy, Suspense } from 'react';
 import Layout from './components/layout/Layout';
 
-/** /businesses/services/<service>/sharpeville now lives at the Vanderbijlpark page for that service. */
-function ServiceTownMoved() {
+/** Suburbs are listed under their main town, so /businesses/services/<service>/<suburb> opens that town's page. */
+const SUBURB_PAGES = {
+  sharpeville: '/vanderbijlpark', sebokeng: '/vanderbijlpark', evaton: '/vereeniging', 'three-rivers': '/vereeniging',
+  walkerville: '/meyerton', heidelberg: '',
+};
+function ServiceTownMoved({ to }) {
   const { service } = useParams();
-  return <Navigate to={`/businesses/services/${service}/vanderbijlpark`} replace />;
+  return <Navigate to={`/businesses/services/${service}${to}`} replace />;
 }
 
 const GA_ID = import.meta.env.VITE_GA_MEASUREMENT_ID;
@@ -71,7 +75,9 @@ function AppInner() {
         <Route path="/towns/meyerton" element={<Meyerton />} />
         {/* Sharpeville was folded into Vanderbijlpark (Dec 2026); old links still work */}
         <Route path="/towns/sharpeville" element={<Navigate to="/towns/vanderbijlpark" replace />} />
-        <Route path="/businesses/services/:service/sharpeville" element={<ServiceTownMoved />} />
+        {Object.entries(SUBURB_PAGES).map(([suburb, to]) => (
+          <Route key={suburb} path={`/businesses/services/:service/${suburb}`} element={<ServiceTownMoved to={to} />} />
+        ))}
         <Route path="/towns/sasolburg" element={<Sasolburg />} />
 
         {/* For business owners */}

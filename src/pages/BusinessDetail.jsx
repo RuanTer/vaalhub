@@ -51,6 +51,7 @@ export default function BusinessDetail() {
   const [state, setState] = useState({ id: null, business: businessCache.get(String(id)) || null, error: null });
   const [related, setRelated] = useState([]);
   const [promoZoomed, setPromoZoomed] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -99,6 +100,7 @@ export default function BusinessDetail() {
   const name = cleanText(business.business_name || business.name);
   const img = businessImage(business);
   const promoSrc = mediaUrl(business.promo_image);
+  const photos = (Array.isArray(business.photos) ? business.photos : []).map(mediaUrl).filter(Boolean);
   const tel = telLink(business.phone);
   const wa = whatsappLink(business.whatsapp || business.phone, `Hi ${name}, I found you on Vaal Hub.`);
   const site = websiteUrl(business.website);
@@ -179,6 +181,27 @@ export default function BusinessDetail() {
               <X className="h-6 w-6" />
             </button>
             <img src={promoSrc} alt={`${name} specials`} className="max-h-[90vh] max-w-full rounded-xl object-contain" />
+          </div>
+        )}
+
+        {photos.length > 0 && (
+          <section className="mt-4 card p-5">
+            <h2 className="text-lg font-bold">Photos</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {photos.map((src, i) => (
+                <button key={src} type="button" onClick={() => setPhotoOpen(src)} className="aspect-square overflow-hidden rounded-xl bg-gray-100" aria-label={`Enlarge photo ${i + 1}`}>
+                  <img src={src} alt={`${name}, photo ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {photoOpen && (
+          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/85 p-3" onClick={() => setPhotoOpen(null)} role="dialog" aria-modal="true">
+            <button type="button" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white" aria-label="Close">
+              <X className="h-6 w-6" />
+            </button>
+            <img src={photoOpen} alt={name} className="max-h-[90vh] max-w-full rounded-xl object-contain" />
           </div>
         )}
 
