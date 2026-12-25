@@ -28,7 +28,7 @@ const Privacy = () => {
     },
     {
       title: 'Your Rights',
-      content: `You have the right to:\n\n• Access the personal information we hold about you\n• Request correction of inaccurate information\n• Request deletion of your personal data\n• Opt out of newsletter communications at any time by contacting us\n• Lodge a complaint with a relevant data protection authority\n\nTo exercise any of these rights, please contact us via email at info@vaalhub.co.za.`,
+      content: `You have the right to:\n\n• Access the personal information we hold about you\n• Request correction of inaccurate information\n• Request deletion of your personal data\n• Opt out of newsletter communications at any time by contacting us\n• If your business is listed: opt in or out of our emails, or ask us to remove your listing, at any time at vaalhub.co.za/email-choices\n• Lodge a complaint with a relevant data protection authority\n\nTo exercise any of these rights, please contact us via email at info@vaalhub.co.za.`,
     },
     {
       title: 'Data Retention',

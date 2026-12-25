@@ -62,6 +62,7 @@ export default function Footer() {
             <li><Link to="/add-business" className={item}>List your business free</Link></li>
             <li><Link to="/claim-business" className={item}>Claim your listing</Link></li>
             <li><Link to="/update-listing" className={item}>Update your details</Link></li>
+            <li><Link to="/email-choices" className={item}>Your email choices</Link></li>
             <li><Link to="/advertise" className={item}>Get featured</Link></li>
             <li><Link to="/contact" className={item}>Contact us</Link></li>
           </Col>

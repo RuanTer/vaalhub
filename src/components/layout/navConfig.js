@@ -4,7 +4,7 @@ import { businessCache } from '../business/openBusiness';
 
 const STATIC = {
   businesses: 'Directory', services: 'Services', towns: 'Towns', 'add-business': 'List your business',
-  'claim-business': 'Claim a listing', 'update-listing': 'Update a listing', advertise: 'Get featured',
+  'claim-business': 'Claim a listing', 'update-listing': 'Update a listing', 'email-choices': 'Email choices', advertise: 'Get featured',
   news: 'News', contact: 'Contact', subscribe: 'Subscribe', privacy: 'Privacy', terms: 'Terms',
 };
 const TOWN_NAMES = Object.fromEntries(TOWNS.map((t) => [t.slug, t.name]));

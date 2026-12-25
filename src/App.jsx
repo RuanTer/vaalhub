@@ -24,6 +24,7 @@ const ClaimBusiness = lazy(() => import('./pages/ClaimBusiness'));
 const AddBusiness = lazy(() => import('./pages/AddBusiness'));
 import BusinessDetail from './pages/BusinessDetail';
 const UpdateListing = lazy(() => import('./pages/UpdateListing'));
+const EmailChoices = lazy(() => import('./pages/EmailChoices'));
 const ServicesIndex = lazy(() => import('./pages/ServicesIndex'));
 const TownsIndex = lazy(() => import('./pages/TownsIndex'));
 const Advertise = lazy(() => import('./pages/Advertise'));
@@ -84,6 +85,7 @@ function AppInner() {
         <Route path="/add-business" element={<AddBusiness />} />
         <Route path="/claim-business" element={<ClaimBusiness />} />
         <Route path="/update-listing" element={<UpdateListing />} />
+        <Route path="/email-choices" element={<EmailChoices />} />
         <Route path="/advertise" element={<Advertise />} />
 
         {/* Business news (small, in the footer) */}
