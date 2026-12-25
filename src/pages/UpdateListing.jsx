@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { LIMITS, VALIDATION } from '../config/constants';
 import { submitForm } from '../lib/forms';
 import { staticFetch } from '../lib/staticApi';
+import { missingDetails } from '../lib/business';
+import { useListingMatches } from '../lib/listingMatches';
 
 const inputClass = 'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vaal-orange-500 focus:border-transparent mt-1';
 
@@ -22,17 +24,31 @@ export default function UpdateListing() {
   const [files, setFiles] = useState([]);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
-  const [matches, setMatches] = useState([]);
+  const { items: found } = useListingMatches(form.business_id ? '' : form.business_name);
+  const matches = form.business_id ? [] : found;
+  const [listing, setListing] = useState(null);
 
-  // Help owners find their listing by name if they arrived without an id
+  const changesRef = useRef(null);
+  const filesRef = useRef(null);
+
+  // Load the chosen listing, to show the owner what is still missing from it
   useEffect(() => {
-    if (form.business_id || form.business_name.trim().length < 3) { setMatches([]); return; }
-    const t = setTimeout(() => {
-      staticFetch(`/api/businesses?search=${encodeURIComponent(form.business_name)}&limit=5`)
-        .then((r) => r.json()).then((d) => setMatches(d.data || [])).catch(() => {});
-    }, 250);
-    return () => clearTimeout(t);
-  }, [form.business_name, form.business_id]);
+    if (!form.business_id) return undefined;
+    let alive = true;
+    staticFetch(`/api/businesses/${form.business_id}`).then((r) => (r.ok ? r.json() : null))
+      .then((b) => { if (alive) setListing(b); }).catch(() => {});
+    return () => { alive = false; };
+  }, [form.business_id]);
+  const missing = listing && String(listing.business_id) === form.business_id
+    ? missingDetails(listing).filter((m) => !form.changes.includes(`${m}: `)) : [];
+
+  const addLine = (what) => {
+    if (what === 'Logo' || what === 'Photos') { filesRef.current?.click(); return; }
+    setForm((f) => ({ ...f, changes: `${f.changes.trimEnd()}${f.changes.trim() ? '\n' : ''}${what}: ` }));
+    const box = changesRef.current;
+    box?.focus();
+    requestAnimationFrame(() => box?.setSelectionRange(box.value.length, box.value.length));
+  };
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
@@ -76,12 +92,20 @@ export default function UpdateListing() {
                 {matches.map((m) => (
                   <li key={m.business_id}>
                     <button type="button" className="w-full text-left px-4 py-2 hover:bg-orange-50"
-                            onClick={() => { setForm((f) => ({ ...f, business_id: String(m.business_id), business_name: m.business_name })); setMatches([]); }}>
+                            onClick={() => { setForm((f) => ({ ...f, business_id: String(m.business_id), business_name: m.business_name })); }}>
                       {m.business_name} <span className="text-gray-400">· {m.location}</span>
                     </button>
                   </li>
                 ))}
               </ul>
+            )}
+            {missing.length > 0 && (
+              <div className="rounded-xl bg-vaal-orange-50 p-4">
+                <p className="text-sm font-semibold text-gray-900">Your listing does not have these yet. Tap to add:</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {missing.map((m) => <button key={m} type="button" onClick={() => addLine(m)} className="chip">{m}</button>)}
+                </div>
+              </div>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="block text-sm font-medium text-gray-700">Your name *
@@ -95,12 +119,12 @@ export default function UpdateListing() {
               <input required type="email" name="owner_email" value={form.owner_email} onChange={onChange} maxLength={LIMITS.EMAIL_MAX_LENGTH} className={inputClass} />
             </label>
             <label className="block text-sm font-medium text-gray-700">What should we change? *
-              <textarea required name="changes" rows={5} value={form.changes} onChange={onChange} maxLength={LIMITS.MESSAGE_MAX_LENGTH * 2}
+              <textarea ref={changesRef} required name="changes" rows={5} value={form.changes} onChange={onChange} maxLength={LIMITS.MESSAGE_MAX_LENGTH * 2}
                         placeholder="e.g. New phone number 082 000 0000. Open Saturdays 8 to 1."
                         className={inputClass} />
             </label>
             <label className="block text-sm font-medium text-gray-700">New logo or photos (optional, max 3 MB each)
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple
+              <input ref={filesRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple
                      onChange={(e) => setFiles(Array.from(e.target.files || []).slice(0, 5))}
                      className="mt-1 block w-full text-sm text-gray-600" />
             </label>

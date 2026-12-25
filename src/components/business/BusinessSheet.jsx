@@ -4,8 +4,9 @@ import {
   X, Phone, MessageCircle, Globe, Navigation, MapPin, Clock, BadgeCheck, Star, ArrowRight,
 } from 'lucide-react';
 import {
-  businessImage, businessPath, cleanText, firstPhone, mapsLink, openingHours, tagList, telLink, websiteUrl,
+  businessImage, businessPath, fullSentences, firstPhone, mapsLink, openingHours, tagList, telLink, websiteUrl,
 } from '../../lib/business';
+import ListingTools from './ListingTools';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 
 function Action({ href, icon, label, onClick, external }) {
@@ -47,7 +48,7 @@ export default function BusinessSheet({ biz, onClose }) {
   const hours = openingHours(biz);
   const tags = tagList(biz, 8);
   const verified = biz.is_verified === 1;
-  const description = cleanText(biz.description);
+  const description = fullSentences(biz.description);
   const track = (a) => () => trackBusinessAction(a, biz);
 
   return (
@@ -108,6 +109,8 @@ export default function BusinessSheet({ biz, onClose }) {
               <Action href={site} icon={Globe} label="Website" onClick={track('business_website_click')} external />
               <Action href={mapsLink(biz)} icon={Navigation} label="Directions" onClick={track('business_directions_click')} external />
             </div>
+
+            <ListingTools biz={biz} className="mt-2" />
 
             {description && (
               <div className="mt-5">

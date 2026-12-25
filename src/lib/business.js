@@ -13,6 +13,7 @@ export function businessPath(biz) {
 /** Image paths in the data are site-relative; old /api/ paths no longer exist. */
 export function mediaUrl(url) {
   if (!url || url.startsWith('/api/') || /^[a-z]:\\/i.test(url)) return null;
+  if (import.meta.env.VITE_PREVIEW && url.startsWith('data:')) return url;
   if (import.meta.env.VITE_PREVIEW && url.startsWith('/')) return `.${url}`;
   return url.startsWith('http') ? url : `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`;
 }
@@ -70,4 +71,37 @@ export function openingHours(biz) {
   const todayName = DAYS[new Date().getDay()];
   const today = lines.find((l) => l.startsWith(todayName)) || null;
   return { lines, today };
+}
+
+/**
+ * Many descriptions were collected already cut off ("...our team is"). Show whole sentences where
+ * there is one, so listings read properly; otherwise leave the text as it is.
+ */
+export function fullSentences(text) {
+  const t = cleanText(text);
+  if (!/(\.{3}|…)$/.test(t)) return t;
+  const ends = [...t.matchAll(/[.!?](?=\s)/g)].filter((m) => !/(\.\.|\b(?:\w|no|st|dr|mr|mrs|cnr|ltd|co|approx))\.$/i.test(t.slice(0, m.index + 1)));
+  const end = ends.length ? ends[ends.length - 1].index + 1 : 0;
+  return end >= 50 ? t.slice(0, end) : t;
+}
+
+/** How useful a listing is to a visitor. Fuller listings come first when nobody searched for anything. */
+export function completeness(biz) {
+  return (biz.phone ? 3 : 0) + (biz.logo_url || biz.google_photo_url ? 3 : 0) + (biz.description ? 2 : 0)
+    + (biz.website ? 1 : 0) + (biz.email ? 1 : 0) + (biz.address ? 1 : 0) + (biz.is_verified ? 2 : 0);
+}
+
+/** What an owner can still add, most useful first. */
+export function missingDetails(biz) {
+  const cutOff = /(\.{3}|…)$/.test(cleanText(biz.description));
+  return [
+    !biz.phone && 'Phone number',
+    !(biz.logo_url || biz.google_photo_url) && 'Logo',
+    !biz.whatsapp && !/^(?:\+?27|0)[678]/.test(String(biz.phone || '').replace(/[\s()-]/g, '')) && 'WhatsApp number',
+    (!biz.description || cutOff) && 'Short description',
+    !openingHours(biz) && 'Opening hours',
+    !(biz.photos || []).length && 'Photos',
+    !biz.website && !biz.facebook && 'Website or Facebook page',
+    !biz.address && 'Address',
+  ].filter(Boolean);
 }

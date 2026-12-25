@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { BadgeCheck, ChevronDown, Plus, MapPin } from 'lucide-react';
+import { ChevronDown, MessageCircle, MapPin } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS } from '../config/constants';
 import BusinessCard from '../components/business/BusinessCard';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
+import NotFoundHelp from '../components/ui/NotFoundHelp';
 import SearchBox from '../components/ui/SearchBox';
 import { trackSearch } from '../lib/track';
 
@@ -23,6 +24,7 @@ function readFilters(search) {
     category: p.get('category') || '',
     search: p.get('search') || p.get('q') || '',
     tag: p.get('tag') || '',
+    whatsapp: p.get('whatsapp') === '1',
     verified: p.get('verified') === '1',
   };
 }
@@ -58,6 +60,7 @@ export default function Businesses() {
     if (next.location) p.set('location', next.location);
     if (next.category) p.set('category', next.category);
     if (next.tag) p.set('tag', next.tag);
+    if (next.whatsapp) p.set('whatsapp', '1');
     if (next.verified) p.set('verified', '1');
     const qs = p.toString();
     navigate(`/businesses${qs ? `?${qs}` : ''}`, { replace: true, preventScrollReset: true });
@@ -76,6 +79,7 @@ export default function Businesses() {
     if (filters.category) p.set('category', filters.category);
     if (filters.search) p.set('search', filters.search);
     if (filters.tag) p.set('tag', filters.tag);
+    if (filters.whatsapp) p.set('whatsapp', '1');
     if (filters.verified) p.set('verified', '1');
     staticFetch(`/api/businesses?${p}`)
       .then((r) => r.json())
@@ -96,7 +100,7 @@ export default function Businesses() {
     debounce.current = setTimeout(() => setFilter({ search: v.trim() }), 300);
   };
 
-  const active = [filters.location, filters.category, filters.search, filters.tag, filters.verified].filter(Boolean).length;
+  const active = [filters.location, filters.category, filters.search, filters.tag, filters.whatsapp, filters.verified].filter(Boolean).length;
   const searchTown = !filters.location && meta.town && !meta.widened ? meta.town : '';
   const heading = [filters.search && `"${filters.search}"`, filters.category, filters.location && `in ${filters.location}`].filter(Boolean).join(' ');
 
@@ -137,8 +141,8 @@ export default function Businesses() {
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </label>
-            <button type="button" onClick={() => setFilter({ verified: !filters.verified })} className={filters.verified ? 'chip-active' : 'chip'} aria-pressed={filters.verified}>
-              <BadgeCheck className="h-4 w-4" aria-hidden="true" />Verified
+            <button type="button" onClick={() => setFilter({ whatsapp: !filters.whatsapp })} className={filters.whatsapp ? 'chip-active' : 'chip'} aria-pressed={filters.whatsapp}>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp
             </button>
             <span className="h-6 w-px shrink-0 bg-black/10" aria-hidden="true" />
             {TOWNS.map((t) => (
@@ -204,19 +208,16 @@ export default function Businesses() {
         {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
 
         {!error && !loading && items.length === 0 && (
-          <div className="card p-8 text-center">
-            <h2 className="text-lg font-semibold">No businesses match that</h2>
-            <p className="mt-1 text-sm text-ink-muted">Try a simpler word, like the service you need ("plumber", "tyres"), or clear the filters.</p>
-            <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
-              {active > 0 && <button type="button" onClick={() => navigate('/businesses', { replace: true })} className="btn-secondary">Clear filters</button>}
-              <Link to="/add-business" className="btn-primary"><Plus className="h-4 w-4" />Add a business</Link>
-            </div>
-          </div>
+          <NotFoundHelp key={filterKey} none search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />
         )}
 
         <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((b) => <BusinessCard key={b.business_id} biz={b} />)}
         </div>
+
+        {!error && !loading && total > 0 && total < 4 && (filters.search || filters.tag) && (
+          <NotFoundHelp key={filterKey} search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />
+        )}
 
         {items.length < total && (
           <div className="mt-5 flex flex-col items-center gap-2">

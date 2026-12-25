@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { BadgeCheck, MapPin, Clock } from 'lucide-react';
+import { BadgeCheck, ChevronDown, MapPin, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { executeRecaptcha } from '../utils/recaptcha';
 
 import { submitForm } from '../lib/forms';
+import { useListingMatches } from '../lib/listingMatches';
 
 const CATEGORIES = [
   'Restaurant', 'Retail', 'Service', 'Healthcare', 'Beauty & Wellness', 'Entertainment',
@@ -42,6 +43,7 @@ export default function AddBusiness() {
     businessName: '', category: '', location: '', website: '', description: '',
     facebook: '', instagram: '',
   });
+  const { items: matches } = useListingMatches(form.businessName, 3);
   const [selectedTags, setSelectedTags] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState('');
@@ -196,7 +198,7 @@ export default function AddBusiness() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Business Submitted!</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Business received</h2>
           <p className="text-gray-600 mb-6 leading-relaxed">
             Thanks for listing your business on VaalHub.
             Our team will review it and publish it within <strong>1-2 business days</strong>.
@@ -246,21 +248,10 @@ export default function AddBusiness() {
         </div>
       </section>
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-
-        {/* Back link */}
-        <Link
-          to="/businesses"
-          className="inline-flex items-center text-sm text-gray-500 hover:text-gray-700 mb-8 gap-1"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-          Back to businesses
-        </Link>
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         {/* Error banner */}
-        {status === 'error' && errorMsg && (
+        {errorMsg && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
             <svg className="w-5 h-5 text-red-500 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" />
@@ -270,10 +261,10 @@ export default function AddBusiness() {
         )}
 
         {/* Form card */}
-        <div className="bg-white rounded-2xl shadow-md p-8">
+        <div className="bg-white rounded-2xl shadow-md p-5 sm:p-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-1">Your business details</h2>
           <p className="text-gray-500 text-sm mb-7">
-            Fill in as much as you can — we'll do the rest. Fields marked{' '}
+            Fill in as much as you can and we'll do the rest. Fields marked{' '}
             <span className="text-red-500 font-medium">*</span> are required.
           </p>
 
@@ -309,10 +300,10 @@ export default function AddBusiness() {
                   </div>
                   <div>
                     <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                      Phone number
+                      Phone or WhatsApp number <span className="text-red-500">*</span>
                     </label>
                     <input
-                      id="phone" name="phone" type="tel"
+                      id="phone" name="phone" type="tel" required
                       value={form.phone} onChange={handleChange}
                       placeholder="016 000 0000"
                       className={inputClass}
@@ -338,6 +329,21 @@ export default function AddBusiness() {
                     placeholder="e.g. Vaal Plumbing Services"
                     className={inputClass}
                   />
+                  {matches.length > 0 && (
+                    <div className="mt-2 rounded-xl bg-vaal-orange-50 p-3">
+                      <p className="text-sm font-semibold text-gray-900">Is one of these yours? It may already be listed.</p>
+                      <ul className="mt-1.5 divide-y divide-black/5">
+                        {matches.map((m) => (
+                          <li key={m.business_id}>
+                            <Link to={`/claim-business?id=${m.business_id}&name=${encodeURIComponent(m.business_name)}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                              <span className="min-w-0"><span className="font-medium text-gray-900">{m.business_name}</span> <span className="text-gray-500">{m.location}</span></span>
+                              <span className="shrink-0 font-semibold text-vaal-orange-700">Yes, claim it</span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -399,6 +405,30 @@ export default function AddBusiness() {
                 )}
 
                 <div>
+                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    Brief description <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="description" name="description" rows={4} required
+                    value={form.description} onChange={handleChange}
+                    placeholder="Tell us what your business does, what makes it special, and who it serves..."
+                    className={`${inputClass} resize-none`}
+                  />
+                  <p className="mt-1 text-xs text-gray-400">This will appear on your listing in the directory.</p>
+                </div>
+              </div>
+            </div>
+
+            <hr className="border-gray-100" />
+
+            <details className="group rounded-xl border border-gray-200">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                <span><span className="block text-[15px] font-semibold text-gray-900">Add your logo, photos and links</span><span className="block text-[13px] text-gray-500">Optional, but listings with a picture stand out</span></span>
+                <ChevronDown className="h-5 w-5 shrink-0 text-gray-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="space-y-6 border-t border-gray-100 p-4">
+                <div className="space-y-4">
+                <div>
                   <label htmlFor="website" className="block text-sm font-medium text-gray-700 mb-1.5">
                     Website or social media link
                   </label>
@@ -435,23 +465,7 @@ export default function AddBusiness() {
                   </div>
                 </div>
 
-                <div>
-                  <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1.5">
-                    Brief description <span className="text-red-500">*</span>
-                  </label>
-                  <textarea
-                    id="description" name="description" rows={4} required
-                    value={form.description} onChange={handleChange}
-                    placeholder="Tell us what your business does, what makes it special, and who it serves..."
-                    className={`${inputClass} resize-none`}
-                  />
-                  <p className="mt-1 text-xs text-gray-400">This will appear on your listing in the directory.</p>
                 </div>
-              </div>
-            </div>
-
-            <hr className="border-gray-100" />
-
             {/* Section: Media & Documents */}
             <div>
               <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4">Media & documents</h3>
@@ -526,7 +540,7 @@ export default function AddBusiness() {
                         <div key={i} className="relative group">
                           <img src={src} alt={`Photo ${i + 1}`} className="w-full aspect-square rounded-lg object-cover border border-gray-200" />
                           <button type="button" onClick={() => removePhoto(i)}
-                            className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600">
+                            className="absolute top-1 right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs hover:bg-red-600">
                             &times;
                           </button>
                         </div>
@@ -547,6 +561,9 @@ export default function AddBusiness() {
 
               </div>
             </div>
+
+              </div>
+            </details>
 
             {/* Submit */}
             <button
@@ -579,15 +596,13 @@ export default function AddBusiness() {
         <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 text-center">
           <p className="text-sm text-blue-800">
             <span className="font-semibold">Already listed on VaalHub?</span>{' '}
-            Find your business in the directory and click{' '}
-            <span className="font-semibold">"Claim this listing"</span>{' '}
-            to take ownership of your page.
+            Claim your page to keep the details current.
           </p>
           <Link
-            to="/businesses"
+            to="/claim-business"
             className="inline-block mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium underline underline-offset-2"
           >
-            Browse the directory
+            Find my business
           </Link>
         </div>
 

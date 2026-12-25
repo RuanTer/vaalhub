@@ -1,17 +1,15 @@
 import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { buildPageMeta } from '../hooks/useSEO';
+import { submitForm } from '../lib/forms';
+
+const EMPTY = { name: '', email: '', phone: '', subject: 'General question', message: '', hp_field: '' };
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', subject: 'General Inquiry', message: '' });
+  const [form, setForm] = useState(EMPTY);
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
 
-  const subjects = [
-    'General Inquiry',
-    'Submit a News Story',
-    'Report an Issue',
-    'Partnership Opportunity',
-    'Technical Support',
-    'Other',
-  ];
+  const subjects = ['General question', 'Advertising', 'A problem on the website', 'Privacy or removing my details', 'Something else'];
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -22,25 +20,10 @@ const Contact = () => {
     setStatus('loading');
 
     try {
-      // Send via mailto as the primary method — opens the user's email client
-      // pre-filled with all the details so nothing is lost
-      const mailtoBody = [
-        `Name: ${form.name}`,
-        `Email: ${form.email}`,
-        `Subject: ${form.subject}`,
-        '',
-        form.message,
-      ].join('\n');
-
-      const mailtoUrl = `mailto:info@vaalhub.co.za?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(mailtoBody)}`;
-
-      window.location.href = mailtoUrl;
-
-      // Show success after a short delay (mailto opens the client asynchronously)
-      setTimeout(() => {
-        setStatus('success');
-        setForm({ name: '', email: '', subject: 'General Inquiry', message: '' });
-      }, 1500);
+      const res = await submitForm('contact', form);
+      if (res.success === false) throw new Error(res.message);
+      setStatus('success');
+      setForm(EMPTY);
     } catch {
       setStatus('error');
     }
@@ -48,6 +31,7 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Helmet>{buildPageMeta({ title: 'Contact us', path: '/contact' })}</Helmet>
       {/* Header Banner */}
       <div className="bg-gray-900 text-white py-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -71,10 +55,9 @@ const Contact = () => {
                       </svg>
                     </div>
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">Message Sent!</h3>
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">Message sent</h3>
                   <p className="text-gray-600 text-sm mb-6">
-                    Your email client should have opened with your message ready to send to info@vaalhub.co.za.
-                    If it didn't open, you can email us directly.
+                    We have your message and will reply by email.
                   </p>
                   <button
                     onClick={() => setStatus('idle')}
@@ -85,6 +68,7 @@ const Contact = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
+                  <input type="text" name="hp_field" value={form.hp_field} onChange={handleChange} className="hidden" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* Name */}
                     <div>

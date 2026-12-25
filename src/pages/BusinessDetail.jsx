@@ -9,9 +9,10 @@ import { staticFetch } from '../lib/staticApi';
 import { trackBusinessAction, whatsappLink } from '../lib/track';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import {
-  SITE_URL, slugify, businessImage, mediaUrl, cleanText, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
+  SITE_URL, slugify, businessImage, mediaUrl, cleanText, fullSentences, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
 } from '../lib/business';
 import { businessCache } from '../components/business/openBusiness';
+import ListingTools from '../components/business/ListingTools';
 import BusinessCard from '../components/business/BusinessCard';
 import { SERVICE_PAGES } from '../config/services';
 
@@ -157,10 +158,12 @@ export default function BusinessDetail() {
           <BigAction href={mapsLink(business)} icon={Navigation} label="Directions" external onClick={track('business_directions_click')} />
         </div>
 
+        <ListingTools key={business.business_id} biz={business} className="mt-2" />
+
         {business.description && (
           <section className="mt-4 card p-5">
             <h2 className="text-lg font-bold">About {name}</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft whitespace-pre-line">{cleanText(business.description)}</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink-soft whitespace-pre-line">{fullSentences(business.description)}</p>
           </section>
         )}
 

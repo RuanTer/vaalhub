@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, Search, ChevronDown, ChevronRight } from 'lucide-react';
+import { Menu, X, Search, ChevronDown, ChevronRight, Heart } from 'lucide-react';
 import { TOWNS, POPULAR_SERVICES } from '../../config/constants';
+import { useSaved } from '../../lib/saved';
 import { serviceIcon } from '../../config/serviceIcons';
 
 const OWNER_LINKS = [
@@ -38,6 +39,7 @@ function DesktopMenu({ label, to, children }) {
 
 export default function Header() {
   const { pathname } = useLocation();
+  const savedCount = useSaved().length;
   // The menu belongs to the page it was opened on, so it closes by itself after a link is tapped.
   const [openOn, setOpenOn] = useState(null);
   const [menuTop, setMenuTop] = useState(56);
@@ -88,6 +90,12 @@ export default function Header() {
           <Link to="/businesses" className="lg:hidden flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-gray-100" aria-label="Search businesses">
             <Search className="h-6 w-6" />
           </Link>
+          {savedCount > 0 && (
+            <Link to="/saved" className="relative flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-gray-100" aria-label={`Saved businesses (${savedCount})`}>
+              <Heart className="h-6 w-6" />
+              <span className="absolute right-0.5 top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-vaal-orange-600 px-1 text-[11px] font-bold text-white" aria-hidden="true">{savedCount}</span>
+            </Link>
+          )}
           <Link to="/add-business" className="hidden lg:inline-flex btn-primary min-h-[40px] px-4 text-sm">List your business</Link>
           <button
             type="button"
@@ -144,6 +152,7 @@ export default function Header() {
               </ul>
             </section>
             <section className="flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm font-medium text-ink-muted">
+              <Link to="/saved">Saved businesses</Link>
               <Link to="/subscribe">Newsletter</Link>
               <Link to="/contact">Contact</Link>
             </section>

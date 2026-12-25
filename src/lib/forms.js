@@ -23,6 +23,8 @@ function fileToBase64(file) {
  * @returns {Promise<{success:boolean,message?:string}>}
  */
 export async function submitForm(type, fields = {}, files = []) {
+  // The private review preview never sends anything
+  if (import.meta.env.VITE_PREVIEW) return { success: true };
   const params = new URLSearchParams();
   params.append('type', type);
   params.append('timestamp', new Date().toISOString());

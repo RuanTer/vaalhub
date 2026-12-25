@@ -25,6 +25,7 @@ const AddBusiness = lazy(() => import('./pages/AddBusiness'));
 import BusinessDetail from './pages/BusinessDetail';
 const UpdateListing = lazy(() => import('./pages/UpdateListing'));
 const EmailChoices = lazy(() => import('./pages/EmailChoices'));
+const Saved = lazy(() => import('./pages/Saved'));
 const ServicesIndex = lazy(() => import('./pages/ServicesIndex'));
 const TownsIndex = lazy(() => import('./pages/TownsIndex'));
 const Advertise = lazy(() => import('./pages/Advertise'));
@@ -67,6 +68,7 @@ function AppInner() {
         <Route path="/businesses/services/:serviceSlug/:locationSlug" element={<ServiceLanding />} />
         <Route path="/businesses/:id" element={<BusinessDetail />} />
         <Route path="/businesses/:id/:slug" element={<BusinessDetail />} />
+        <Route path="/saved" element={<Saved />} />
         <Route path="/services" element={<ServicesIndex />} />
 
         {/* Towns */}

@@ -13,6 +13,8 @@
 import { serviceMatch } from './serviceMatch';
 import { searchBusinesses } from './search';
 import { SERVICE_MAP } from '../config/services';
+import { completeness } from './business';
+import { whatsappLink } from './track';
 
 const cache = {};
 
@@ -55,13 +57,15 @@ function filterBusinesses(all, p) {
   const search = String(p.get('search') || '').trim();
   const service = SERVICE_MAP[p.get('service')];
   const verified = ['1', 'true', 'yes'].includes(lc(p.get('verified')));
+  const whatsapp = p.get('whatsapp') === '1';
   const hasTag = (b) => lc(b.tags).split(',').some((t) => t.trim() === tag);
 
   const keep = (b) =>
     (!category || b.category === category) &&
     (!tag || hasTag(b)) &&
     (!service || serviceMatch(b, service)) &&
-    (!verified || b.is_verified === 1);
+    (!verified || b.is_verified === 1) &&
+    (!whatsapp || Boolean(whatsappLink(b.whatsapp || b.phone)));
 
   if (search) {
     // Ranked search: see lib/search.js. A town typed in the words narrows the results too.
@@ -69,7 +73,7 @@ function filterBusinesses(all, p) {
     return { items: r.items.filter(keep), meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened } };
   }
   const items = all.filter((b) => (!location || b.location === location) && keep(b)).sort((a, b) =>
-    (b.featured_homepage || 0) - (a.featured_homepage || 0) || lc(a.business_name).localeCompare(lc(b.business_name)));
+    (b.featured_homepage || 0) - (a.featured_homepage || 0) || completeness(b) - completeness(a) || lc(a.business_name).localeCompare(lc(b.business_name)));
   return { items, meta: {} };
 }
 
@@ -105,6 +109,18 @@ export async function staticFetch(url) {
   }
   if (path === '/api/business-tags') {
     return json(businessTags(await load('businesses')));
+  }
+  if (path === '/api/businesses/by-name') {
+    // For owners looking for their own listing: every word they type must be in the name.
+    const plain = (v) => lc(v).normalize('NFD').replace(/[^a-z0-9 ]/g, '');
+    const words = plain(p.get('name')).split(/\s+/).filter((w) => w && !['the', 'and', 'pty', 'ltd', 'cc'].includes(w));
+    const first = words.join('');
+    const items = words.length ? (await load('businesses'))
+      .map((b) => ({ b, n: plain(b.business_name) }))
+      .filter(({ n }) => words.every((w) => n.includes(w)) || (first.length > 4 && n.replace(/ /g, '').includes(first)))
+      .sort((a, z) => z.n.startsWith(words[0]) - a.n.startsWith(words[0]) || a.n.length - z.n.length)
+      .map(({ b }) => b) : [];
+    return json(paginate(items, p, 5));
   }
   if (path === '/api/businesses/featured') {
     const category = p.get('category');

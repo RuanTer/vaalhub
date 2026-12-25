@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { BadgeCheck, ChevronRight, Star, MapPin } from 'lucide-react';
-import { trackFeaturedShown } from '../../lib/track';
-import { businessImage, cleanText } from '../../lib/business';
+import { BadgeCheck, MessageCircle, Phone, Star, MapPin } from 'lucide-react';
+import { trackBusinessAction, trackFeaturedShown, whatsappLink } from '../../lib/track';
+import { businessImage, fullSentences, telLink } from '../../lib/business';
 import { useOpenBusiness } from './openBusiness';
 
 function Thumb({ biz, className = '' }) {
@@ -85,14 +85,16 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
     );
   }
 
+  const tel = telLink(biz.phone);
+  const wa = whatsappLink(biz.whatsapp || biz.phone, `Hi ${biz.business_name}, I found you on Vaal Hub.`);
+  const quick = 'flex h-11 w-11 items-center justify-center rounded-full bg-vaal-orange-50 text-vaal-orange-700 hover:bg-vaal-orange-100';
+
   return (
+    <div ref={shownRef} className={`card flex w-full min-w-0 items-stretch transition-shadow hover:shadow-lift ${isFeatured ? 'ring-2 ring-vaal-orange-400/70' : ''}`}>
     <button
-      ref={shownRef}
       type="button"
       onClick={() => open(biz)}
-      className={`card w-full min-w-0 text-left p-3 flex gap-3.5 items-center transition-shadow hover:shadow-lift active:scale-[.99] transition-transform ${
-        isFeatured ? 'ring-2 ring-vaal-orange-400/70' : ''
-      }`}
+      className="flex min-w-0 flex-1 items-center gap-3.5 rounded-2xl p-3 text-left"
       aria-label={`Open ${biz.business_name}`}
     >
       <Thumb biz={biz} className="h-[72px] w-[72px] shrink-0 rounded-xl border border-black/5" />
@@ -111,9 +113,15 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
           )}
           <Rating biz={biz} />
         </div>
-        {biz.description && <p className="mt-1 text-[13px] text-ink-muted line-clamp-1">{cleanText(biz.description)}</p>}
+        {biz.description && <p className="mt-1 text-[13px] text-ink-muted line-clamp-1">{fullSentences(biz.description)}</p>}
       </div>
-      <ChevronRight className="h-5 w-5 shrink-0 text-gray-300" aria-hidden="true" />
     </button>
+      {(tel || wa) && (
+        <div className="flex shrink-0 flex-col items-center justify-center gap-1.5 py-2 pr-3">
+          {tel && <a href={tel} onClick={() => trackBusinessAction('business_phone_click', biz, { from: 'list' })} className={quick} aria-label={`Call ${biz.business_name}`}><Phone className="h-5 w-5" aria-hidden="true" /></a>}
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackBusinessAction('business_whatsapp_click', biz, { from: 'list' })} className={quick} aria-label={`WhatsApp ${biz.business_name}`}><MessageCircle className="h-5 w-5" aria-hidden="true" /></a>}
+        </div>
+      )}
+    </div>
   );
 }
