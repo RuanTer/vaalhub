@@ -88,7 +88,7 @@ export const PACKAGES = [
   {
     id: 'featured',
     name: 'Featured',
-    price: 'R199',
+    price: 'R99',
     period: 'per month',
     highlight: true,
     features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'WhatsApp and call buttons', 'Monthly report of views, calls and WhatsApp taps'],
