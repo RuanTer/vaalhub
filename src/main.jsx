@@ -4,6 +4,9 @@ import { HelmetProvider } from 'react-helmet-async'
 import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { rememberSource } from './lib/source';
+
+rememberSource();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

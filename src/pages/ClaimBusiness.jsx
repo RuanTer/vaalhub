@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
+import { sourceNote } from '../lib/source';
+import { trackJoin } from '../lib/track';
 import FindListing from '../components/business/FindListing';
 import { submitForm } from '../lib/forms';
 
@@ -63,10 +65,12 @@ export default function ClaimBusiness() {
         owner_phone: formData.phone,
         role: formData.role,
         verify_method: 'Phone call to the number on the listing',
+        message: sourceNote().trim(),
         hp_field: formData.hp_field || '',
       });
 
       if (data.success !== false) {
+        trackJoin('listing_claimed');
         setStatus('success');
       } else {
         setStatus('error');

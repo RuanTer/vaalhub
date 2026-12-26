@@ -1,4 +1,5 @@
 import { phoneDigits } from './phone';
+import { cameFrom, invitedBy } from './source';
 
 /**
  * Free click tracking through Google Analytics (already on the site).
@@ -15,6 +16,17 @@ export function trackBusinessAction(action, business, extra = {}) {
         business_town: business?.location,
         ...extra,
       });
+    }
+  } catch {
+    /* tracking must never break the page */
+  }
+}
+
+/** Someone listed or claimed a business. In GA4 these can be marked as key events, to compare adverts. */
+export function trackJoin(event, extra = {}) {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', event, { came_from: cameFrom(), invited: invitedBy() ? 'yes' : 'no', ...extra });
     }
   } catch {
     /* tracking must never break the page */

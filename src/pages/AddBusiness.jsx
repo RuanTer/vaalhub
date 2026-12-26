@@ -9,6 +9,9 @@ import { submitForm } from '../lib/forms';
 import { useListingMatches, usePhoneMatches } from '../lib/listingMatches';
 import { CUSTOMERS_VISIT } from '../lib/area';
 import { phoneDigits } from '../lib/phone';
+import { sourceNote } from '../lib/source';
+import { trackJoin } from '../lib/track';
+import InvitedBy from '../components/business/InvitedBy';
 import ServiceArea from '../components/business/ServiceArea';
 
 const CATEGORIES = [
@@ -175,7 +178,7 @@ export default function AddBusiness() {
         business_phone: form.phone,
         business_name: form.businessName,
         category: form.category,
-        location: asksArea ? townWithArea(form.location, area) : form.location,
+        location: (asksArea ? townWithArea(form.location, area) : form.location) + sourceNote(),
         description: form.description,
         website: normalizeUrl(form.website),
         facebook: normalizeUrl(form.facebook),
@@ -185,6 +188,7 @@ export default function AddBusiness() {
       }, [logo && new File([logo], `logo - ${logo.name}`, { type: logo.type }), pdf, ...photos]);
 
       if (data.success !== false) {
+        trackJoin('business_applied', { category: form.category, town: form.location });
         setStatus('success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
@@ -230,6 +234,9 @@ export default function AddBusiness() {
           <p className="text-gray-600 mb-6 leading-relaxed">
             Thanks for listing your business on VaalHub.
             Our team will review it and publish it within <strong>1-2 business days</strong>.
+          </p>
+          <p className="mb-6 rounded-xl bg-vaal-orange-50 px-4 py-3 text-sm text-gray-900">
+            Know other business owners? <Link to="/refer" className="font-semibold text-vaal-orange-700 underline underline-offset-2">Invite three</Link> and get Featured free for a month.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link to="/businesses"
@@ -278,6 +285,7 @@ export default function AddBusiness() {
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
+        <InvitedBy className="mb-4" />
         {/* Error banner */}
         {errorMsg && (
           <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">

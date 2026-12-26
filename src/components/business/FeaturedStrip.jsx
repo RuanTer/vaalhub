@@ -18,7 +18,7 @@ export default function FeaturedStrip({ title = 'Featured businesses', category 
     <section className="py-6">
       <div className="container-page flex items-end justify-between">
         <h2 className="section-title">{title}</h2>
-        <span className="text-xs font-medium text-ink-muted">Paid placement</span>
+        <span className="text-xs font-medium text-ink-muted">Promoted</span>
       </div>
       <div className="container-page">
       {items.length === 1 && <div className="mt-3"><FeaturedCard biz={items[0]} /></div>}

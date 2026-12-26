@@ -8,7 +8,7 @@ const Privacy = () => {
     },
     {
       title: 'Information We Collect',
-      content: `We collect information you provide directly to us, such as when you subscribe to our newsletter or fill out an advertising inquiry form. The types of information we may collect include:\n\n• Email address (for newsletter subscriptions)\n• Name, business name, phone number, and email (for advertising inquiries)\n• Any other information you choose to provide in your communications with us\n\nWe also automatically collect certain technical information when you visit our site, including:\n\n• IP address\n• Browser type and version\n• Operating system\n• Pages visited and time spent\n• Referring URLs\n• Google Analytics data`,
+      content: `We collect information you provide directly to us, such as when you subscribe to our newsletter or fill out an advertising inquiry form. The types of information we may collect include:\n\n• Email address (for newsletter subscriptions)\n• Name, business name, phone number, and email (for advertising inquiries)\n• Any other information you choose to provide in your communications with us\n\nWhen you list or claim a business we also note how you reached us, for example which advert, post or invite link. This is remembered on your own device for 30 days and sent to us only with that form.\n\nWe also automatically collect certain technical information when you visit our site, including:\n\n• IP address\n• Browser type and version\n• Operating system\n• Pages visited and time spent\n• Referring URLs\n• Google Analytics data`,
     },
     {
       title: 'How We Use Your Information',
