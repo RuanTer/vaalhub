@@ -109,26 +109,6 @@ export default function Home() {
 
       <FeaturedStrip title="Featured in the Vaal" />
 
-      {/* Towns */}
-      <section className="container-page py-7">
-        <h2 className="section-title">Browse by town</h2>
-        <ul className="mt-3 card divide-y divide-black/5 overflow-hidden">
-          {TOWNS.map((t) => (
-            <li key={t.slug}>
-              <Link to={t.path} className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-gray-50 active:bg-gray-100">
-                <span>
-                  <span className="block text-[15px] font-semibold">{t.name}</span>
-                  {stats?.byTown?.[t.name] > 0 && (
-                    <span className="block text-[13px] text-ink-muted">{stats.byTown[t.name]} businesses listed</span>
-                  )}
-                </span>
-                <ChevronRight className="h-5 w-5 text-gray-300" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
       {/* Recently added */}
       {newest.length > 0 && (
         <section className="container-page py-7">

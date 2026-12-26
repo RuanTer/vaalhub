@@ -94,20 +94,4 @@ export const PACKAGES = [
     features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'Monthly report of views, calls and WhatsApp taps'],
     cta: { label: 'Get featured', package: 'Featured' },
   },
-  {
-    id: 'growth',
-    name: 'Growth',
-    price: 'R450',
-    period: 'per month',
-    features: ['Everything in Featured', 'Google Business Profile set up and kept current', 'Help getting more Google reviews', 'WhatsApp enquiry flow for your business'],
-    cta: { label: 'Talk to us', package: 'Growth' },
-  },
-  {
-    id: 'sponsor',
-    name: 'Sponsor',
-    price: 'Quote',
-    period: '',
-    features: ['Sponsor banner across the site', 'Mention in the Vaal Hub newsletter'],
-    cta: { label: 'Ask for a quote', package: 'Sponsor' },
-  },
 ];

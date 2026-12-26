@@ -6,10 +6,9 @@ import { useSaved } from '../../lib/saved';
 import { serviceIcon } from '../../config/serviceIcons';
 
 const OWNER_LINKS = [
-  { name: 'List your business free', href: '/add-business' },
-  { name: 'Claim your listing', href: '/claim-business' },
-  { name: 'Update your details', href: '/update-listing' },
+  { name: 'List, claim or update your business', href: '/add-business' },
   { name: 'Get featured', href: '/advertise' },
+  { name: 'Invite a business', href: '/refer' },
 ];
 
 function Logo() {
@@ -79,7 +78,7 @@ export default function Header() {
               <Link key={t.slug} to={t.path} className="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-gray-50 hover:text-ink">{t.name}</Link>
             ))}
           </DesktopMenu>
-          <DesktopMenu label="For business owners" to="/advertise">
+          <DesktopMenu label="For business owners" to="/add-business">
             {OWNER_LINKS.map((l) => (
               <Link key={l.href} to={l.href} className="block rounded-lg px-3 py-2 text-sm font-medium text-ink-soft hover:bg-gray-50 hover:text-ink">{l.name}</Link>
             ))}

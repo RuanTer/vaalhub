@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BadgeCheck, ChevronDown, MapPin, Clock } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { executeRecaptcha } from '../utils/recaptcha';
@@ -11,6 +11,7 @@ import { CUSTOMERS_VISIT } from '../lib/area';
 import { phoneDigits } from '../lib/phone';
 import { sourceNote } from '../lib/source';
 import { trackJoin } from '../lib/track';
+import OwnerStart from '../components/business/OwnerStart';
 import InvitedBy from '../components/business/InvitedBy';
 import ServiceArea from '../components/business/ServiceArea';
 
@@ -54,6 +55,9 @@ function townWithArea(town, area) {
 }
 
 export default function AddBusiness() {
+  // First the owner looks for the business; the form opens (?new=1, so the back button works) when we do not have it.
+  const [params, setParams] = useSearchParams();
+  const adding = params.get('new') === '1';
   const [form, setForm] = useState({
     name: '', email: '', phone: '',
     businessName: '', category: '', location: '', website: '', description: '',
@@ -201,7 +205,14 @@ export default function AddBusiness() {
     }
   };
 
+  const startForm = (name) => {
+    setForm((f) => ({ ...f, businessName: name }));
+    setParams({ new: '1' });
+    window.scrollTo(0, 0);
+  };
+
   const resetForm = () => {
+    setParams({});
     setForm({ name: '', email: '', phone: '', businessName: '', category: '', location: '', website: '', description: '', facebook: '', instagram: '' });
     setSelectedTags([]);
     setArea(NO_AREA);
@@ -267,8 +278,9 @@ export default function AddBusiness() {
       <section className="bg-white border-b border-black/5">
         <div className="container-page py-6 sm:py-10">
           <h1 className="text-[28px] sm:text-4xl font-extrabold">List your business free</h1>
-          <p className="mt-1 text-[15px] sm:text-lg text-ink-muted max-w-xl">Be found by people in the Vaal searching for what you do. It takes about three minutes.</p>
-          <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <p className="mt-1 text-[15px] sm:text-lg text-ink-muted max-w-xl">{adding ? 'Tell us the basics. It takes about two minutes.' : 'Type your business name first. We may already have it, and then you only need to claim or update it.'}</p>
+          {!adding && <div className="mt-5 max-w-xl"><InvitedBy className="mb-4" /><OwnerStart onAdd={startForm} /></div>}
+          {!adding && <ul className="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {[
               { icon: BadgeCheck, label: 'Always free', desc: 'No listing fees, ever' },
               { icon: MapPin, label: 'One listing, every town', desc: 'Choose all the towns you serve on one form' },
@@ -279,11 +291,11 @@ export default function AddBusiness() {
                 <span><span className="block text-[15px] font-semibold">{label}</span><span className="block text-[13px] text-ink-muted">{desc}</span></span>
               </li>
             ); })}
-          </ul>
+          </ul>}
         </div>
       </section>
 
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      {adding && <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
         <InvitedBy className="mb-4" />
         {/* Error banner */}
@@ -300,8 +312,8 @@ export default function AddBusiness() {
         <div className="bg-white rounded-2xl shadow-md p-5 sm:p-8">
           <h2 className="text-2xl font-bold text-gray-900 mb-1">Your business details</h2>
           <p className="text-gray-500 text-sm mb-7">
-            Fill in as much as you can and we'll do the rest. Fields marked{' '}
-            <span className="text-red-500 font-medium">*</span> are required.
+            We'll do the rest. Only fields marked{' '}
+            <span className="text-red-500 font-medium">*</span> are needed.
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -451,15 +463,15 @@ export default function AddBusiness() {
 
                 <div>
                   <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1.5">
-                    Brief description <span className="text-red-500">*</span>
+                    Brief description <span className="font-normal text-gray-400">(optional)</span>
                   </label>
                   <textarea
-                    id="description" name="description" rows={4} required
+                    id="description" name="description" rows={3}
                     value={form.description} onChange={handleChange}
-                    placeholder="Tell us what your business does, what makes it special, and who it serves..."
+                    placeholder="What you do, in a sentence or two"
                     className={`${inputClass} resize-none`}
                   />
-                  <p className="mt-1 text-xs text-gray-400">This will appear on your listing in the directory.</p>
+                  <p className="mt-1 text-xs text-gray-400">You can leave this out and add it later.</p>
                 </div>
               </div>
             </div>
@@ -636,22 +648,7 @@ export default function AddBusiness() {
             </p>
           </form>
         </div>
-
-        {/* Already listed? */}
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-xl p-5 text-center">
-          <p className="text-sm text-blue-800">
-            <span className="font-semibold">Already listed on VaalHub?</span>{' '}
-            Claim your page to keep the details current.
-          </p>
-          <Link
-            to="/claim-business"
-            className="inline-block mt-3 text-sm text-blue-600 hover:text-blue-700 font-medium underline underline-offset-2"
-          >
-            Find my business
-          </Link>
-        </div>
-
-      </div>
+      </div>}
     </div>
   );
 }

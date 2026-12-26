@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
 import { LIMITS, VALIDATION } from '../config/constants';
@@ -65,6 +65,8 @@ export default function UpdateListing() {
       setStatus('error');
     }
   };
+
+  if (!params.get('id')) return <Navigate to="/add-business" replace />;
 
   return (
     <div className="bg-gray-50 min-h-screen py-12 px-4">

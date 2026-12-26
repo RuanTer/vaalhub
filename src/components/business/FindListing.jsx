@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { ChevronRight, Search } from 'lucide-react';
 import { useListingMatches } from '../../lib/listingMatches';
 
-/** "Find your business" box for owners: type the name, tap your listing. */
-export default function FindListing({ onPick, empty }) {
+/**
+ * "Find your business" box for owners: type the name, tap your listing.
+ * `after(name, none)`: shown under the results once something is typed (`none`: nothing matched).
+ */
+export default function FindListing({ onPick, empty, after }) {
   const [name, setName] = useState('');
   const { items, done } = useListingMatches(name, 6);
   return (
@@ -29,7 +32,8 @@ export default function FindListing({ onPick, empty }) {
           ))}
         </ul>
       )}
-      {name.trim().length >= 3 && done && items.length === 0 && <div className="mt-3">{empty}</div>}
+      {name.trim().length >= 3 && done && items.length === 0 && empty && <div className="mt-3">{empty}</div>}
+      {name.trim().length >= 2 && after?.(name.trim(), name.trim().length >= 3 && done && items.length === 0)}
     </div>
   );
 }

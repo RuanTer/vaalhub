@@ -15,7 +15,7 @@ const urls = [];
 const add = (path, lastmod = today) => urls.push(`  <url><loc>${esc(pageUrl(path))}</loc><lastmod>${lastmod}</lastmod></url>`);
 const day = (v) => (/^\d{4}-\d{2}-\d{2}/.test(String(v || '')) ? String(v).slice(0, 10) : today);
 
-['/', '/businesses', '/services', '/towns', '/add-business', '/claim-business', '/advertise', '/contact'].forEach((p) => add(p));
+['/', '/businesses', '/services', '/towns', '/add-business', '/advertise', '/contact'].forEach((p) => add(p));
 TOWNS.forEach((t) => add(`/towns/${t.slug}`));
 SERVICE_PAGES.forEach((s) => {
   if (serviceMatches(s).length) add(`/businesses/services/${s.slug}`);

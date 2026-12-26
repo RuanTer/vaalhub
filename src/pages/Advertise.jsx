@@ -35,7 +35,7 @@ export default function Advertise() {
       <Helmet>
         {buildPageMeta({
           title: 'Get your business found in the Vaal',
-          description: 'Free listings for every Vaal Triangle business, plus Featured and Growth packages to reach more local customers.',
+          description: 'Free listings for every Vaal Triangle business, and Featured to be seen first by local customers.',
           path: '/advertise',
         })}
       </Helmet>
@@ -49,8 +49,8 @@ export default function Advertise() {
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 pb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {PACKAGES.map((p) => (
             <div key={p.id}
                  className={`bg-white rounded-2xl shadow-sm p-6 flex flex-col border-2 ${p.highlight ? 'border-vaal-orange-500' : 'border-transparent'}`}>
@@ -77,6 +77,7 @@ export default function Advertise() {
           ))}
         </div>
         <p className="mt-4 text-xs text-gray-500 text-center">Monthly, cancel any time. Prices exclude VAT if applicable.</p>
+        <p className="mt-3 text-center text-[15px] text-gray-700">Need more, like a banner or help with your Google profile? <button type="button" onClick={() => choose('Something else')} className="font-semibold text-vaal-orange-700 underline underline-offset-2">Talk to us</button></p>
       </section>
 
       <section id="enquiry" className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
@@ -103,9 +104,9 @@ export default function Advertise() {
                   <input required type="tel" name="phone" value={form.phone} onChange={onChange} pattern={VALIDATION.PHONE_PATTERN} title={VALIDATION.PHONE_TITLE} className={`${inputClass} mt-1`} />
                 </label>
               </div>
-              <label className="block text-sm font-medium text-gray-700">Package
+              <label className="block text-sm font-medium text-gray-700">I am interested in
                 <select name="package" value={form.package} onChange={onChange} className={`${inputClass} mt-1`}>
-                  {PACKAGES.filter((p) => p.cta.package).map((p) => <option key={p.id} value={p.cta.package}>{p.name}</option>)}
+                  {['Featured', 'Something else'].map((p) => <option key={p}>{p}</option>)}
                 </select>
               </label>
               <label className="block text-sm font-medium text-gray-700">Anything we should know?

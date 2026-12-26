@@ -1,14 +1,12 @@
 import { useState } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { Navigate, useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { buildPageMeta } from '../hooks/useSEO';
 import { sourceNote } from '../lib/source';
 import { trackJoin } from '../lib/track';
-import FindListing from '../components/business/FindListing';
 import { submitForm } from '../lib/forms';
 
 export default function ClaimBusiness() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const businessId = searchParams.get('id') || '';
   const businessName = searchParams.get('name') || 'this business';
 
@@ -21,25 +19,8 @@ export default function ClaimBusiness() {
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [message, setMessage] = useState('');
 
-  // No business chosen yet: let the owner find it right here
-  if (!businessId) {
-    return (
-      <div className="container-page max-w-xl py-6">
-        <Helmet>{buildPageMeta({ title: 'Claim your listing', path: '/claim-business' })}</Helmet>
-        <h1 className="text-[26px] font-extrabold">Claim your listing</h1>
-        <p className="mb-5 mt-1 text-[15px] text-ink-muted">It is free. Find your business, tell us who you are, and we confirm with a quick call.</p>
-        <FindListing
-          onPick={(b) => setSearchParams({ id: String(b.business_id), name: b.business_name })}
-          empty={(
-            <div className="card p-4">
-              <p className="text-[15px]">We do not have that business yet. You can add it free.</p>
-              <Link to="/add-business" className="btn-primary mt-3">List your business</Link>
-            </div>
-          )}
-        />
-      </div>
-    );
-  }
+  // No business chosen yet: owners find it on the one starting page
+  if (!businessId) return <Navigate to="/add-business" replace />;
 
   const handleChange = (e) => {
     const { name, value } = e.target;

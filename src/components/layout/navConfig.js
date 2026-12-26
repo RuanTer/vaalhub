@@ -3,7 +3,7 @@ import { TOWNS } from '../../config/constants';
 import { businessCache } from '../business/openBusiness';
 
 const STATIC = {
-  businesses: 'Directory', services: 'Services', towns: 'Towns', 'add-business': 'List your business',
+  businesses: 'Directory', services: 'Services', towns: 'Towns', 'add-business': 'Your business',
   saved: 'Saved', refer: 'Invite a business', 'claim-business': 'Claim a listing', 'update-listing': 'Update a listing', 'email-choices': 'Email choices', advertise: 'Get featured',
   news: 'News', contact: 'Contact', subscribe: 'Subscribe', privacy: 'Privacy', terms: 'Terms',
 };
