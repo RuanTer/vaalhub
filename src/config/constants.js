@@ -82,7 +82,7 @@ export const PACKAGES = [
     name: 'Free listing',
     price: 'R0',
     period: '',
-    features: ['Your business in the directory', 'Shown on your service and town pages', 'Verified badge once claimed', 'Send updates any time'],
+    features: ['Your business in the directory', 'WhatsApp and call buttons', 'Shown on your service and town pages', 'Verified badge once claimed', 'Send updates any time'],
     cta: { label: 'List your business', to: '/add-business' },
   },
   {
@@ -91,7 +91,7 @@ export const PACKAGES = [
     price: 'R99',
     period: 'per month',
     highlight: true,
-    features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'WhatsApp and call buttons', 'Monthly report of views, calls and WhatsApp taps'],
+    features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'Monthly report of views, calls and WhatsApp taps'],
     cta: { label: 'Get featured', package: 'Featured' },
   },
   {
