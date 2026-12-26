@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { loadData } from './load-data.js';
 import { alsoServes } from '../src/lib/area.js';
+import { firstPhone } from '../src/lib/phone.js';
 import { serviceMatch } from '../src/lib/serviceMatch.js';
 
 export const SITE_URL = process.env.SITE_URL || 'https://vaalhub.co.za';
@@ -25,7 +26,7 @@ export const clip = (t = '', n = 158) => { const s = String(t).replace(/<[^>]+>/
 export const bizPath = (b) => `/businesses/${b.business_id}/${slugify(b.business_name)}/`;
 /** GitHub Pages serves folders at "/path/", so that is the address Google should index. */
 export const pageUrl = (path) => SITE_URL + (path === '/' ? '/' : `${path.replace(/\/+$/, '')}/`);
-export const firstPhone = (p) => (p ? String(p).split(/[/,;]/)[0].trim() : '');
+export { firstPhone };
 
 let cached;
 export function businesses() {

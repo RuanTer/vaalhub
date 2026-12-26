@@ -1,3 +1,5 @@
+import { phoneDigits } from './phone';
+
 /**
  * Free click tracking through Google Analytics (already on the site).
  * In GA4: Reports > Engagement > Events, then filter by business_name
@@ -33,9 +35,9 @@ export function trackSearch(term, results, town = '') {
 /** Turn a South African number into a wa.me link, or null if it is not a mobile number. */
 export function whatsappLink(phone, text = '') {
   if (!phone) return null;
-  let digits = String(phone).split(/[/,;]/)[0].replace(/\D/g, '');
-  if (digits.startsWith('0')) digits = '27' + digits.slice(1);
-  if (!/^27(?:[67]\d|8[1-5])\d{7}$/.test(digits)) return null; // SA cellphones: 06x, 07x, 081 to 085 (not 080, 086, 087)
+  const local = phoneDigits(phone);
+  if (!/^0(?:[67]\d|8[1-5])/.test(local)) return null; // SA cellphones: 06x, 07x, 081 to 085 (not 080, 086, 087)
+  const digits = `27${local.slice(1)}`;
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 

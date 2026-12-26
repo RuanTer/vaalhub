@@ -8,6 +8,7 @@ import { executeRecaptcha } from '../utils/recaptcha';
 import { submitForm } from '../lib/forms';
 import { useListingMatches, usePhoneMatches } from '../lib/listingMatches';
 import { CUSTOMERS_VISIT } from '../lib/area';
+import { phoneDigits } from '../lib/phone';
 import ServiceArea from '../components/business/ServiceArea';
 
 const CATEGORIES = [
@@ -144,6 +145,11 @@ export default function AddBusiness() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!phoneDigits(form.phone)) {
+      setErrorMsg('Please check the phone number. It should have 10 digits and start with 0, for example 082 111 2222.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     if (asksArea && area.reach === 'some' && !area.towns.some((t) => t !== form.location)) {
       setErrorMsg('Please pick the other towns you work in, or choose only your own town.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -327,7 +333,7 @@ export default function AddBusiness() {
                     <input
                       id="phone" name="phone" type="tel" required
                       value={form.phone} onChange={handleChange}
-                      placeholder="016 000 0000"
+                      placeholder="082 111 2222"
                       className={inputClass}
                     />
                     <p className="mt-1 text-xs text-gray-500">Shown on your listing, so customers can reach you.</p>

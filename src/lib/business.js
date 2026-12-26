@@ -1,6 +1,7 @@
 /** Small helpers shared by every page that shows a business. */
 
 import { CUSTOMERS_VISIT } from './area';
+import { firstPhone, phoneDigits } from './phone';
 
 export const SITE_URL = 'https://vaalhub.co.za';
 
@@ -31,14 +32,12 @@ export function cleanText(text) {
   return String(text).replace(EMOJI, '').replace(/[ \t]{2,}/g, ' ').trim();
 }
 
-export function telLink(phone) {
-  if (!phone) return null;
-  const first = String(phone).split(/[/,;]/)[0].replace(/[^\d+]/g, '');
-  return first.length >= 9 ? `tel:${first}` : null;
-}
+export { firstPhone };
 
-export function firstPhone(phone) {
-  return phone ? String(phone).split(/[/,;]/)[0].trim() : '';
+/** Dials the full number, with the 0. A number that is not complete gets no Call button rather than a wrong one. */
+export function telLink(phone) {
+  const d = phoneDigits(phone);
+  return d ? `tel:${d}` : null;
 }
 
 export function mapsLink(biz) {
@@ -99,7 +98,7 @@ export function missingDetails(biz) {
   return [
     !biz.phone && 'Phone number',
     !(biz.logo_url || biz.google_photo_url) && 'Logo',
-    !biz.whatsapp && !/^(?:\+?27|0)[678]/.test(String(biz.phone || '').replace(/[\s()-]/g, '')) && 'WhatsApp number',
+    !biz.whatsapp && !/^0[678]/.test(phoneDigits(biz.phone)) && 'WhatsApp number',
     (!biz.description || cutOff) && 'Short description',
     biz.location === 'Vaal Triangle' && 'Town you are based in',
     !biz.serves && !CUSTOMERS_VISIT.includes(biz.category) && 'Towns you serve',

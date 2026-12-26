@@ -3,6 +3,7 @@
  * Free, and nothing a visitor sends is ever shown publicly.
  * Files are sent as base64 and saved in a private Google Drive folder.
  */
+import { firstPhone } from './phone';
 import { API_ENDPOINTS } from '../config/api';
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024;
@@ -28,7 +29,8 @@ export async function submitForm(type, fields = {}, files = []) {
   const params = new URLSearchParams();
   params.append('type', type);
   params.append('timestamp', new Date().toISOString());
-  Object.entries(fields).forEach(([k, v]) => params.append(k, v == null ? '' : String(v)));
+  // "082 111 2222" with spaces: Google Sheets then keeps it as text and does not drop the 0
+  Object.entries(fields).forEach(([k, v]) => params.append(k, v == null ? '' : /phone/.test(k) ? firstPhone(v) || String(v) : String(v)));
 
   const usable = files.filter(Boolean).slice(0, 10);
   for (let i = 0; i < usable.length; i++) {

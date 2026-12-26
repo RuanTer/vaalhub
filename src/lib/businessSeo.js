@@ -3,6 +3,7 @@
  * Shared by the live page (useSEO.js) and the version built for Google
  * (scripts/generate-business-prerenders.js), so both always say the same thing.
  */
+import { firstPhone } from './phone.js';
 import { SERVICE_PAGES } from '../config/services.js';
 
 const SITE_URL = 'https://vaalhub.co.za';
@@ -18,7 +19,6 @@ const TYPES = {
 const slugify = (s = '') => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'business';
 const abs = (u) => (!u || u.startsWith('/api/') ? null : u.startsWith('http') ? u : `${SITE_URL}${u}`);
 const clip = (t, n = 158) => { const s = String(t).replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}...` : s; };
-const firstPhone = (p) => (p ? String(p).split(/[/,;]/)[0].trim() : '');
 
 export function businessSeo(biz) {
   const name = biz.business_name || biz.name || 'Business';
