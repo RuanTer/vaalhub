@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { loadData } from './load-data.js';
+import { alsoServes } from '../src/lib/area.js';
 import { serviceMatch } from '../src/lib/serviceMatch.js';
 
 export const SITE_URL = process.env.SITE_URL || 'https://vaalhub.co.za';
@@ -35,6 +36,11 @@ export function businesses() {
 /** Same matching rule as the site's service pages (src/lib/staticApi.js). */
 export function serviceMatches(service, town) {
   return businesses().filter((b) => serviceMatch(b, service) && (!town || b.location === town.name));
+}
+
+/** Businesses from elsewhere that travel to this town for this service. */
+export function serviceVisitors(service, town) {
+  return businesses().filter((b) => serviceMatch(b, service) && alsoServes(b, town.name));
 }
 
 export function rank(list) {

@@ -8,7 +8,7 @@
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { SERVICE_PAGES } from '../src/config/services.js';
-import { TOWNS, pageUrl, esc, writePage, serviceMatches, rank, bizListHtml, itemListLd, breadcrumbLd } from './seo-lib.js';
+import { TOWNS, pageUrl, esc, writePage, serviceMatches, serviceVisitors, rank, bizListHtml, itemListLd, breadcrumbLd } from './seo-lib.js';
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 let indexed = 0;
@@ -39,6 +39,7 @@ ${bizListHtml(all) || '<p>No businesses listed yet.</p>'}
 
   for (const t of TOWNS) {
     const list = rank(serviceMatches(s, t));
+    const visitors = rank(serviceVisitors(s, t));
     writePage(OUT, `/businesses/services/${s.slug}/${t.slug}`, {
       title: `${label} in ${t.name}${list.length ? ` (${list.length} listed)` : ''} | VaalHub`,
       description: list.length
@@ -52,6 +53,7 @@ ${bizListHtml(all) || '<p>No businesses listed yet.</p>'}
       body: `<h1>${esc(label)} in ${t.name}</h1>
 <p>${list.length} ${esc(lower)} businesses listed in ${t.name}, ${t.region}.</p>
 ${bizListHtml(list) || `<p>No ${esc(lower)} listed in ${t.name} yet. <a href="/businesses/services/${s.slug}">See all towns</a>.</p>`}
+${visitors.length ? `<h2>Also serving ${t.name}</h2>\n${bizListHtml(visitors, 30)}` : ''}
 <p>Other towns: ${TOWNS.filter((o) => o.slug !== t.slug).map((o) => `<a href="/businesses/services/${s.slug}/${o.slug}">${o.name}</a>`).join(', ')}</p>
 <p><a href="/towns/${t.slug}">All ${t.name} businesses</a> | <a href="/add-business">List your business free</a></p>`,
     });

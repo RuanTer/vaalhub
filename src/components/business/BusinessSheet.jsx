@@ -6,6 +6,7 @@ import {
 import {
   businessImage, businessPath, fullSentences, firstPhone, mapsLink, openingHours, tagList, telLink, websiteUrl,
 } from '../../lib/business';
+import { areaShort } from '../../lib/area';
 import ListingTools from './ListingTools';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 
@@ -93,7 +94,7 @@ export default function BusinessSheet({ biz, onClose }) {
               <span>{biz.business_name}</span>
               {verified && <BadgeCheck className="mt-1 h-5 w-5 shrink-0 text-blue-600" aria-label="Verified" />}
             </h2>
-            <p className="mt-1 text-sm text-ink-muted">{[biz.category, biz.location].filter(Boolean).join(' · ')}</p>
+            <p className="mt-1 text-sm text-ink-muted">{[biz.category, areaShort(biz)].filter(Boolean).join(' · ')}</p>
             {biz.google_rating > 0 && (
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />

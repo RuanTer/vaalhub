@@ -1,5 +1,7 @@
 /** Small helpers shared by every page that shows a business. */
 
+import { CUSTOMERS_VISIT } from './area';
+
 export const SITE_URL = 'https://vaalhub.co.za';
 
 export function slugify(text = '') {
@@ -99,6 +101,8 @@ export function missingDetails(biz) {
     !(biz.logo_url || biz.google_photo_url) && 'Logo',
     !biz.whatsapp && !/^(?:\+?27|0)[678]/.test(String(biz.phone || '').replace(/[\s()-]/g, '')) && 'WhatsApp number',
     (!biz.description || cutOff) && 'Short description',
+    biz.location === 'Vaal Triangle' && 'Town you are based in',
+    !biz.serves && !CUSTOMERS_VISIT.includes(biz.category) && 'Towns you serve',
     !openingHours(biz) && 'Opening hours',
     !(biz.photos || []).length && 'Photos',
     !biz.website && !biz.facebook && 'Website or Facebook page',

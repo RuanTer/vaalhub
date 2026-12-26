@@ -44,7 +44,7 @@ export default function UpdateListing() {
 
   const addLine = (what) => {
     if (what === 'Logo' || what === 'Photos') { filesRef.current?.click(); return; }
-    setForm((f) => ({ ...f, changes: `${f.changes.trimEnd()}${f.changes.trim() ? '\n' : ''}${what}: ` }));
+    setForm((f) => ({ ...f, changes: `${f.changes.trimEnd()}${f.changes.trim() ? '\n' : ''}${what}: ${what === 'Towns you serve' ? 'the whole Vaal Triangle' : ''}` }));
     const box = changesRef.current;
     box?.focus();
     requestAnimationFrame(() => box?.setSelectionRange(box.value.length, box.value.length));

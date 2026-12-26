@@ -10,6 +10,7 @@
  * Results are ranked: tag and name matches first, then category, address and description.
  * Featured, verified and well-reviewed businesses get a small lift among equally good matches.
  */
+import { basedIn, covers } from './area.js';
 import { SYNONYM_GROUPS, STOP_WORDS, TOWN_ALIASES } from '../config/searchSynonyms';
 
 // ── text helpers ───────────────────────────────────────────────────────────────
@@ -268,10 +269,13 @@ export function searchBusinesses(all, query, { location = '' } = {}) {
   const index = getIndex(all);
   const { concepts, town, corrected } = parseQuery(index, query);
   const where = location || town;
-  // Businesses listed as "Vaal Triangle" serve every town, so they show with a town typed in the search.
-  const inTown = (b) => !where || b.location === where || (!location && concepts.length && b.location === 'Vaal Triangle');
+  // Businesses that travel to the town show too, after those based there. A listing without a known town
+  // also shows when the town was typed in the search.
+  const inTown = (b) => !where || covers(b, where) || (!location && concepts.length && b.location === 'Vaal Triangle');
   if (!concepts.length) {
-    return { items: index.docs.filter((d) => inTown(d.biz)).map((d) => d.biz), town, corrected, loose: false, widened: false };
+    const items = index.docs.filter((d) => inTown(d.biz)).map((d) => d.biz);
+    if (where) items.sort((a, b) => basedIn(b, where) - basedIn(a, where));
+    return { items, town, corrected, loose: false, widened: false };
   }
 
   const score = (d, strict) => {
@@ -297,7 +301,8 @@ export function searchBusinesses(all, query, { location = '' } = {}) {
       scored = pool.map((d) => ({ d, s: score(d, false) })).filter((x) => x.s > 0);
       loose = scored.length > 0;
     }
-    scored.sort((a, b) => b.s - a.s || String(a.d.biz.business_name).localeCompare(String(b.d.biz.business_name)));
+    const near = (x) => (where && basedIn(x.d.biz, where) ? 1 : 0);
+    scored.sort((a, b) => near(b) - near(a) || b.s - a.s || String(a.d.biz.business_name).localeCompare(String(b.d.biz.business_name)));
     return { scored, loose };
   };
   let { scored, loose } = run(index.docs.filter((d) => inTown(d.biz)));

@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import React from 'react';
-import BusinessCard from '../components/business/BusinessCard';
+import { basedIn } from '../lib/area';
+import TownResults from '../components/business/TownResults';
 import FeaturedStrip from '../components/business/FeaturedStrip';
 import { serviceIcon } from '../config/serviceIcons';
 import { ChevronRight, Plus } from 'lucide-react';
@@ -77,8 +78,9 @@ export default function ServiceLanding() {
       const data = await res.json();
       const raw = Array.isArray(data) ? data : (data.data || data.businesses || []);
       const hasPic = (b) => (b.google_photo_url || b.logo_url ? 1 : 0);
+      const near = (b) => (locationInfo && basedIn(b, locationInfo.label) ? 1 : 0);
       const sorted = [...raw].sort((a, b) =>
-        (b.featured_homepage || 0) - (a.featured_homepage || 0)
+        near(b) - near(a) || (b.featured_homepage || 0) - (a.featured_homepage || 0)
         || (b.is_verified || 0) - (a.is_verified || 0)
         || hasPic(b) - hasPic(a)
         || (b.google_rating || 0) - (a.google_rating || 0));
@@ -285,7 +287,7 @@ export default function ServiceLanding() {
 
       <div className="container-page py-5">
         <p className="mb-3 text-sm text-ink-muted" aria-live="polite">
-          {loading ? 'Loading...' : `${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'} ${locationInfo ? `in ${locationName}` : 'in the Vaal Triangle'}`}
+          {loading ? 'Loading...' : `${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'} ${locationInfo ? `for ${locationName}` : 'in the Vaal Triangle'}`}
         </p>
 
         {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-800">{error}</div>}
@@ -301,9 +303,7 @@ export default function ServiceLanding() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-          {businesses.map((biz) => <BusinessCard key={biz.business_id} biz={biz} />)}
-        </div>
+        <TownResults items={businesses} town={locationInfo?.label} local={locationInfo ? businesses.filter((b) => basedIn(b, locationInfo.label)).length : businesses.length} />
 
         <div className="mt-6 card flex items-center justify-between gap-3 p-4">
           <p className="text-[15px]">

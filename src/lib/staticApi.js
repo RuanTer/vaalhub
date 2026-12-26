@@ -14,6 +14,7 @@ import { serviceMatch } from './serviceMatch';
 import { searchBusinesses } from './search';
 import { SERVICE_MAP } from '../config/services';
 import { completeness } from './business';
+import { basedIn, covers } from './area';
 import { whatsappLink } from './track';
 
 const cache = {};
@@ -70,11 +71,13 @@ function filterBusinesses(all, p) {
   if (search) {
     // Ranked search: see lib/search.js. A town typed in the words narrows the results too.
     const r = searchBusinesses(all, search, { location: location || '' });
-    return { items: r.items.filter(keep), meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened } };
+    const found = r.items.filter(keep);
+    const where = r.widened ? '' : location || r.town;
+    return { items: found, meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened, local: where ? found.filter((b) => basedIn(b, where)).length : found.length } };
   }
-  const items = all.filter((b) => (!location || b.location === location) && keep(b)).sort((a, b) =>
-    (b.featured_homepage || 0) - (a.featured_homepage || 0) || completeness(b) - completeness(a) || lc(a.business_name).localeCompare(lc(b.business_name)));
-  return { items, meta: {} };
+  const items = all.filter((b) => (!location || covers(b, location)) && keep(b)).sort((a, b) =>
+    (location ? basedIn(b, location) - basedIn(a, location) : 0) || (b.featured_homepage || 0) - (a.featured_homepage || 0) || completeness(b) - completeness(a) || lc(a.business_name).localeCompare(lc(b.business_name)));
+  return { items, meta: { local: location ? items.filter((b) => basedIn(b, location)).length : items.length } };
 }
 
 /** The published listings (cached), for search suggestions. */
@@ -122,13 +125,21 @@ export async function staticFetch(url) {
       .map(({ b }) => b) : [];
     return json(paginate(items, p, 5));
   }
+  if (path === '/api/businesses/by-phone') {
+    // Stops one business from applying several times with the same number
+    const last9 = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+    const want = last9(p.get('phone'));
+    const items = want.length === 9 ? (await load('businesses'))
+      .filter((b) => [b.whatsapp, ...String(b.phone || '').split(/[/,;]/)].some((x) => last9(x) === want)) : [];
+    return json(paginate(items, p, 3));
+  }
   if (path === '/api/businesses/featured') {
     const category = p.get('category');
     const limit = Math.min(parseInt(p.get('limit') || 30, 10), 50);
     const location = p.get('location');
     // Featured businesses listed for the whole Vaal show on every town's page too.
     const items = (await load('businesses')).filter((b) => b.featured_homepage === 1
-      && (!category || b.category === category) && (!location || b.location === location || b.location === 'Vaal Triangle'));
+      && (!category || b.category === category) && (!location || covers(b, location) || b.location === 'Vaal Triangle'));
     return json({ data: items.slice(0, limit), total: Math.min(items.length, limit) });
   }
   if (path === '/api/businesses/new') {

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ChevronDown, MessageCircle, MapPin } from 'lucide-react';
+import { ChevronDown, MessageCircle } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS } from '../config/constants';
-import BusinessCard from '../components/business/BusinessCard';
+import TownResults from '../components/business/TownResults';
 import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
 import NotFoundHelp from '../components/ui/NotFoundHelp';
@@ -180,7 +180,7 @@ export default function Businesses() {
 
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-sm text-ink-muted" aria-live="polite">
-            {loading && !items.length ? 'Loading...' : `${total.toLocaleString()} ${total === 1 ? 'business' : 'businesses'}${heading ? ` for ${heading}` : ''}`}
+            {loading && !items.length ? 'Loading...' : `${total.toLocaleString()} ${total === 1 ? 'business' : 'businesses'}${heading ? `${filters.search || filters.category ? ' for' : ''} ${heading}` : ''}`}
           </p>
           {active > 0 && (
             <button type="button" onClick={() => navigate('/businesses', { replace: true })} className="text-sm font-semibold text-vaal-orange-700">
@@ -189,19 +189,13 @@ export default function Businesses() {
           )}
         </div>
 
-        {!loading && filters.search && (meta.corrected || meta.widened || meta.loose || searchTown) && (
+        {!loading && filters.search && (meta.corrected || meta.widened || meta.loose) && (
           <div className="mb-3 space-y-1.5 text-sm">
             {meta.corrected && (
               <p className="text-ink-soft">Showing results for <button type="button" onClick={() => setFilter({ search: meta.corrected })} className="font-semibold text-vaal-orange-700 underline underline-offset-2">{meta.corrected}</button></p>
             )}
             {meta.widened && <p className="text-ink-soft">Nothing for that in {meta.town} yet, so these are from the rest of the Vaal.</p>}
             {meta.loose && !meta.widened && <p className="text-ink-soft">No business matches every word. These are the closest matches.</p>}
-            {searchTown && (
-              <p className="flex flex-wrap items-center gap-2 text-ink-soft">
-                <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{searchTown} and businesses serving the whole Vaal</span>
-                <button type="button" onClick={() => setFilter({ location: searchTown })} className="font-semibold text-vaal-orange-700">Only {searchTown}</button>
-              </p>
-            )}
           </div>
         )}
 
@@ -211,9 +205,7 @@ export default function Businesses() {
           <NotFoundHelp key={filterKey} none search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />
         )}
 
-        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((b) => <BusinessCard key={b.business_id} biz={b} />)}
-        </div>
+        <TownResults items={items} local={Math.min(meta.local ?? items.length, items.length)} town={filters.location || searchTown} />
 
         {!error && !loading && total > 0 && total < 4 && (filters.search || filters.tag) && (
           <NotFoundHelp key={filterKey} search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />

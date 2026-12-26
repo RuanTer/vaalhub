@@ -12,6 +12,7 @@ import {
   SITE_URL, slugify, businessImage, mediaUrl, cleanText, fullSentences, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
 } from '../lib/business';
 import { businessCache } from '../components/business/openBusiness';
+import { areaLong } from '../lib/area';
 import ListingTools from '../components/business/ListingTools';
 import BusinessCard from '../components/business/BusinessCard';
 import { SERVICE_PAGES } from '../config/services';
@@ -71,9 +72,9 @@ export default function BusinessDetail() {
   useEffect(() => {
     if (!business) return undefined;
     let alive = true;
-    const p = new URLSearchParams({ category: business.category || '', location: business.location || '', limit: '7' });
+    const p = new URLSearchParams({ category: business.category || '', location: business.location || '', limit: '40' });
     staticFetch(`/api/businesses?${p}`).then((r) => r.json())
-      .then((d) => { if (alive) setRelated((d.data || []).filter((b) => b.business_id !== business.business_id).slice(0, 6)); })
+      .then((d) => { if (alive) setRelated((d.data || []).filter((b) => b.business_id !== business.business_id && b.location === business.location).slice(0, 6)); })
       .catch(() => {});
     return () => { alive = false; };
   }, [business]);
@@ -140,6 +141,7 @@ export default function BusinessDetail() {
                 <> in <Link to={`/towns/${townSlug}`} className="font-semibold text-ink-soft underline-offset-2 hover:underline">{business.location}</Link></>
               )}
             </p>
+            {areaLong(business) && <p className="mt-1 text-[15px] font-medium text-ink-soft">{areaLong(business)}</p>}
             {business.google_rating > 0 && (
               <p className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />

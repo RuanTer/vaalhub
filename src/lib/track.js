@@ -35,7 +35,7 @@ export function whatsappLink(phone, text = '') {
   if (!phone) return null;
   let digits = String(phone).split(/[/,;]/)[0].replace(/\D/g, '');
   if (digits.startsWith('0')) digits = '27' + digits.slice(1);
-  if (!/^27[6-8]\d{8}$/.test(digits)) return null; // SA mobiles start 06, 07 or 08
+  if (!/^27(?:[67]\d|8[1-5])\d{7}$/.test(digits)) return null; // SA cellphones: 06x, 07x, 081 to 085 (not 080, 086, 087)
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 

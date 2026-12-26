@@ -17,11 +17,12 @@ export default function TownBusinessStrip({ townName, townSlug }) {
   const [q, setQ] = useState('');
 
   useEffect(() => {
-    staticFetch(`/api/businesses?location=${encodeURIComponent(townName)}&limit=500`)
+    staticFetch(`/api/businesses?location=${encodeURIComponent(townName)}&limit=2000`)
       .then((r) => r.json())
       .then((d) => {
-        setCount(d.total ?? null);
-        const ranked = [...(d.data || [])]
+        const local = (d.data || []).filter((b) => b.location === townName);
+        setCount(local.length || null);
+        const ranked = local
           .filter((b) => b.logo_url || b.google_photo_url)
           .sort((a, b) => (b.google_rating || 0) * Math.log10((b.google_review_count || 0) + 10)
             - (a.google_rating || 0) * Math.log10((a.google_review_count || 0) + 10));

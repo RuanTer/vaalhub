@@ -6,7 +6,9 @@ import { buildPageMeta } from '../hooks/useSEO';
 import { executeRecaptcha } from '../utils/recaptcha';
 
 import { submitForm } from '../lib/forms';
-import { useListingMatches } from '../lib/listingMatches';
+import { useListingMatches, usePhoneMatches } from '../lib/listingMatches';
+import { CUSTOMERS_VISIT } from '../lib/area';
+import ServiceArea from '../components/business/ServiceArea';
 
 const CATEGORIES = [
   'Restaurant', 'Retail', 'Service', 'Healthcare', 'Beauty & Wellness', 'Entertainment',
@@ -37,6 +39,16 @@ const CATEGORY_TAGS = {
 const inputClass =
   'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vaal-orange-500 focus:border-vaal-orange-500 bg-white text-gray-900 placeholder-gray-400';
 
+const NO_AREA = { travels: '', reach: '', towns: [] };
+
+/** Town and service area in one line, the way the Inbox in the CMS reads it. */
+function townWithArea(town, area) {
+  if (area.travels !== 'yes') return town;
+  if (area.reach === 'all') return `${town} (serves: whole Vaal Triangle)`;
+  const towns = area.towns.filter((t) => t !== town);
+  return area.reach === 'some' && towns.length ? `${town} (serves: ${towns.join(', ')})` : town;
+}
+
 export default function AddBusiness() {
   const [form, setForm] = useState({
     name: '', email: '', phone: '',
@@ -44,6 +56,9 @@ export default function AddBusiness() {
     facebook: '', instagram: '',
   });
   const { items: matches } = useListingMatches(form.businessName, 3);
+  const samePhone = usePhoneMatches(form.phone);
+  const [area, setArea] = useState(NO_AREA);
+  const asksArea = form.category && !CUSTOMERS_VISIT.includes(form.category);
   const [selectedTags, setSelectedTags] = useState([]);
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState('');
@@ -129,6 +144,11 @@ export default function AddBusiness() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (asksArea && area.reach === 'some' && !area.towns.some((t) => t !== form.location)) {
+      setErrorMsg('Please pick the other towns you work in, or choose only your own town.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     setStatus('loading');
     setErrorMsg('');
 
@@ -146,9 +166,10 @@ export default function AddBusiness() {
         submitter_name: form.name,
         submitter_email: form.email,
         submitter_phone: form.phone,
+        business_phone: form.phone,
         business_name: form.businessName,
         category: form.category,
-        location: form.location,
+        location: asksArea ? townWithArea(form.location, area) : form.location,
         description: form.description,
         website: normalizeUrl(form.website),
         facebook: normalizeUrl(form.facebook),
@@ -173,6 +194,7 @@ export default function AddBusiness() {
   const resetForm = () => {
     setForm({ name: '', email: '', phone: '', businessName: '', category: '', location: '', website: '', description: '', facebook: '', instagram: '' });
     setSelectedTags([]);
+    setArea(NO_AREA);
     setStatus('idle');
     setErrorMsg('');
     removeLogo();
@@ -236,7 +258,7 @@ export default function AddBusiness() {
           <ul className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {[
               { icon: BadgeCheck, label: 'Always free', desc: 'No listing fees, ever' },
-              { icon: MapPin, label: 'Found by town and service', desc: 'Shown on your service and town pages' },
+              { icon: MapPin, label: 'One listing, every town', desc: 'Choose all the towns you serve on one form' },
               { icon: Clock, label: 'Live in 1 to 2 days', desc: 'We check every listing first' },
             ].map(({ icon, label, desc }) => { const Icon = icon; return (
               <li key={label} className="card flex items-center gap-3 p-3.5">
@@ -300,7 +322,7 @@ export default function AddBusiness() {
                   </div>
                   <div>
                     <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1.5">
-                      Phone or WhatsApp number <span className="text-red-500">*</span>
+                      Business phone or WhatsApp <span className="text-red-500">*</span>
                     </label>
                     <input
                       id="phone" name="phone" type="tel" required
@@ -308,6 +330,13 @@ export default function AddBusiness() {
                       placeholder="016 000 0000"
                       className={inputClass}
                     />
+                    <p className="mt-1 text-xs text-gray-500">Shown on your listing, so customers can reach you.</p>
+                    {samePhone.length > 0 && (
+                      <div className="mt-2 rounded-xl bg-vaal-orange-50 p-3 text-sm text-gray-900">
+                        <p><span className="font-semibold">{samePhone[0].business_name}</span> is already listed with this number. You only need one listing, even if you work in every town.</p>
+                        <Link to={`/update-listing?id=${samePhone[0].business_id}&name=${encodeURIComponent(samePhone[0].business_name)}`} className="mt-1.5 inline-block font-semibold text-vaal-orange-700 underline underline-offset-2">Update that listing instead</Link>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -364,20 +393,22 @@ export default function AddBusiness() {
                   </div>
                   <div>
                     <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1.5">
-                      Location <span className="text-red-500">*</span>
+                      Where are you based? <span className="text-red-500">*</span>
                     </label>
                     <select
                       id="location" name="location" required
                       value={form.location} onChange={handleChange}
                       className={inputClass}
                     >
-                      <option value="">Select a location</option>
+                      <option value="">Select your town</option>
                       {LOCATIONS.map((l) => (
                         <option key={l} value={l}>{l}</option>
                       ))}
                     </select>
                   </div>
                 </div>
+
+                {asksArea && <ServiceArea base={form.location} value={area} onChange={setArea} />}
 
                 {availableTags.length > 0 && (
                   <div>

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { BadgeCheck, MessageCircle, Phone, Star, MapPin } from 'lucide-react';
 import { trackBusinessAction, trackFeaturedShown, whatsappLink } from '../../lib/track';
 import { businessImage, fullSentences, telLink } from '../../lib/business';
+import { areaShort } from '../../lib/area';
 import { useOpenBusiness } from './openBusiness';
 
 function Thumb({ biz, className = '' }) {
@@ -60,7 +61,7 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
   const isFeatured = featured || biz.featured_homepage === 1;
   const shownRef = useShown(biz, isFeatured);
   const verified = biz.is_verified === 1;
-  const meta = [biz.category, biz.location].filter(Boolean).join(' · ');
+  const meta = [biz.category, areaShort(biz)].filter(Boolean).join(' · ');
 
   if (variant === 'tile') {
     return (
