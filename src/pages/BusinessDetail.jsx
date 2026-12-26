@@ -7,7 +7,6 @@ import {
 import { buildBusinessMeta } from '../hooks/useSEO';
 import { staticFetch } from '../lib/staticApi';
 import { trackBusinessAction, whatsappLink } from '../lib/track';
-import SponsorBanner from '../components/ui/SponsorBanner';
 import {
   SITE_URL, slugify, businessImage, mediaUrl, cleanText, fullSentences, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
 } from '../lib/business';
@@ -287,7 +286,6 @@ export default function BusinessDetail() {
           </section>
         )}
 
-        <SponsorBanner className="!px-0 mt-6" />
 
         {services.length > 0 && business.location && (
           <nav className="mt-6 flex flex-wrap gap-2" aria-label="Related searches">

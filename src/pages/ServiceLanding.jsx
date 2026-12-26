@@ -7,7 +7,6 @@ import TownResults from '../components/business/TownResults';
 import FeaturedStrip from '../components/business/FeaturedStrip';
 import { serviceIcon } from '../config/serviceIcons';
 import { ChevronRight, Plus } from 'lucide-react';
-import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
 import { SERVICE_PAGES } from '../config/services';
 
@@ -313,7 +312,6 @@ export default function ServiceLanding() {
           <Link to="/add-business" className="btn-primary shrink-0 min-h-[40px] px-4 text-sm">Add yours</Link>
         </div>
 
-        <SponsorBanner className="!px-0 mt-3" />
 
         {relatedServices.length > 0 && (
           <section className="mt-8">

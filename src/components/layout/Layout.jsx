@@ -3,6 +3,7 @@ import { useLocation, useNavigationType } from 'react-router-dom';
 import Header from './Header';
 import PromoBar from './PromoBar';
 import Footer from './Footer';
+import SponsorBanner from '../ui/SponsorBanner';
 import BackBar from './BackBar';
 import BottomNav from './BottomNav';
 import BusinessSheetHost from '../business/BusinessSheetHost';
@@ -50,7 +51,8 @@ export default function Layout({ children }) {
       <PromoBar />
       <Header />
       <BackBar />
-      <main className="flex-grow pb-20 lg:pb-0">{children}</main>
+      <main className="flex-grow pb-8">{children}</main>
+      <SponsorBanner />
       <Footer />
       <BottomNav />
       <BusinessSheetHost />

@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { staticFetch } from '../../lib/staticApi';
 import { mediaUrl, websiteUrl } from '../../lib/business';
 
-/** A quiet sponsor card. Rotates when there is more than one sponsor. */
-export default function SponsorBanner({ className = '' }) {
+/** One line above the footer, on every page. Takes turns when there is more than one sponsor. */
+export default function SponsorBanner() {
   const [sponsors, setSponsors] = useState([]);
   const [i, setI] = useState(0);
 
@@ -23,20 +22,20 @@ export default function SponsorBanner({ className = '' }) {
   const logo = mediaUrl(sp.logo_url);
   const Wrapper = href ? 'a' : 'div';
 
+  const inner = (
+    <>
+      <span className="shrink-0 text-[13px] text-ink-muted">Supported by</span>
+      {logo && <img src={logo} alt="" loading="lazy" className="h-10 w-16 shrink-0 object-contain" />}
+      <span className="min-w-0 text-left leading-tight">
+        <span className="block truncate text-[14px] font-semibold text-ink">{sp.name}</span>
+        {sp.tagline && <span className="block truncate text-[12px] text-ink-muted">{sp.tagline}</span>}
+      </span>
+    </>
+  );
+  const row = 'container-page flex min-h-[64px] items-center justify-center gap-3 py-3';
   return (
-    <div className={`container-page ${className}`}>
-      <Wrapper
-        {...(href ? { href, target: '_blank', rel: 'noopener sponsored' } : {})}
-        className="card flex items-center gap-3.5 p-3 pr-4"
-      >
-        {logo && <img src={logo} alt={sp.name} loading="lazy" className="h-12 w-12 shrink-0 rounded-xl border border-black/5 bg-white object-contain p-1" />}
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Sponsor</p>
-          <p className="truncate text-[15px] font-semibold">{sp.name}</p>
-          {sp.tagline && <p className="truncate text-[13px] text-ink-muted">{sp.tagline}</p>}
-        </div>
-        {href && <ArrowUpRight className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden="true" />}
-      </Wrapper>
-    </div>
+    <aside aria-label="Sponsor" className="border-t border-black/5 bg-white">
+      {href ? <a href={href} target="_blank" rel="noopener sponsored" className={row}>{inner}</a> : <div className={row}>{inner}</div>}
+    </aside>
   );
 }

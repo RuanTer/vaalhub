@@ -5,7 +5,6 @@ import { ChevronDown, MessageCircle } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS } from '../config/constants';
 import TownResults from '../components/business/TownResults';
-import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
 import NotFoundHelp from '../components/ui/NotFoundHelp';
 import SearchBox from '../components/ui/SearchBox';
@@ -220,7 +219,6 @@ export default function Businesses() {
         )}
 
         <div className="mt-8 space-y-3">
-          <SponsorBanner className="!px-0" />
           <div className="card flex items-center justify-between gap-3 p-4">
             <p className="text-[15px]"><span className="font-semibold">Missing a business?</span> <span className="text-ink-muted">Listing is free.</span></p>
             <Link to="/add-business" className="btn-primary shrink-0 min-h-[40px] px-4 text-sm">Add it</Link>

@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react';
 import { BadgeCheck, MessageCircle, Phone, Star, MapPin } from 'lucide-react';
-import { trackBusinessAction, trackFeaturedShown, whatsappLink } from '../../lib/track';
+import { trackBusinessAction, whatsappLink } from '../../lib/track';
+import { useShown } from '../../lib/useShown';
 import { businessImage, fullSentences, telLink } from '../../lib/business';
 import { areaShort } from '../../lib/area';
 import { useOpenBusiness } from './openBusiness';
 
-function Thumb({ biz, className = '' }) {
+export function Thumb({ biz, className = '' }) {
   const img = businessImage(biz);
   const initial = (biz.business_name || '?').trim().charAt(0).toUpperCase();
   return (
@@ -25,7 +25,7 @@ function Thumb({ biz, className = '' }) {
   );
 }
 
-function Rating({ biz }) {
+export function Rating({ biz }) {
   if (!(biz.google_rating > 0)) return null;
   return (
     <span className="inline-flex items-center gap-1 text-[13px] font-semibold text-ink-soft">
@@ -41,21 +41,6 @@ function Rating({ biz }) {
  * variant "row" (default): image left, details right. Best for scrolling on a phone.
  * variant "tile": image on top, for horizontal strips.
  */
-/** Counts a featured card as "shown" once at least half of it is on screen. */
-function useShown(biz, active) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!active || !el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { trackFeaturedShown(biz); io.disconnect(); }
-    }, { threshold: 0.5 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [biz, active]);
-  return ref;
-}
-
 export default function BusinessCard({ biz, variant = 'row', featured = false }) {
   const open = useOpenBusiness();
   const isFeatured = featured || biz.featured_homepage === 1;

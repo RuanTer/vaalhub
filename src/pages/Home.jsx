@@ -7,7 +7,6 @@ import { TOWNS, POPULAR_SERVICES } from '../config/constants';
 import { serviceIcon } from '../config/serviceIcons';
 import FeaturedStrip from '../components/business/FeaturedStrip';
 import BusinessCard from '../components/business/BusinessCard';
-import SponsorBanner from '../components/ui/SponsorBanner';
 import { staticFetch } from '../lib/staticApi';
 import SearchBox from '../components/ui/SearchBox';
 
@@ -109,7 +108,6 @@ export default function Home() {
       </section>
 
       <FeaturedStrip title="Featured in the Vaal" />
-      <SponsorBanner className="py-2" />
 
       {/* Towns */}
       <section className="container-page py-7">
