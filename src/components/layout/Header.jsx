@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X, Search, ChevronDown, ChevronRight, Heart } from 'lucide-react';
 import { TOWNS, POPULAR_SERVICES } from '../../config/constants';
@@ -41,22 +42,17 @@ export default function Header() {
   const savedCount = useSaved().length;
   // The menu belongs to the page it was opened on, so it closes by itself after a link is tapped.
   const [openOn, setOpenOn] = useState(null);
-  const [menuTop, setMenuTop] = useState(56);
-  const headerRef = useRef(null);
   const open = openOn === pathname;
-  const setOpen = (fn) => {
-    const next = fn(open);
-    // The menu starts right under the header, wherever it is (the promo bar above it may still be on screen).
-    if (next && headerRef.current) setMenuTop(Math.round(headerRef.current.getBoundingClientRect().bottom));
-    setOpenOn(next ? pathname : null);
-  };
+  const close = () => setOpenOn(null);
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!open) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setOpenOn(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 border-b border-black/5 bg-white">
+    <header className="sticky top-0 z-50 border-b border-black/5 bg-white">
       <div className="container-page flex h-14 items-center justify-between gap-3">
         <Logo />
 
@@ -98,20 +94,30 @@ export default function Header() {
           <Link to="/add-business" className="hidden lg:inline-flex btn-primary min-h-[40px] px-4 text-sm">List your business</Link>
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpenOn(pathname)}
             className="lg:hidden flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-gray-100"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-label="Open menu"
             aria-expanded={open}
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            <Menu className="h-6 w-6" />
           </button>
         </div>
       </div>
 
-      {/* Phone menu */}
-      {open && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-50 overflow-y-auto bg-white animate-fade-in" style={{ top: menuTop }}>
-          <div className="container-page py-4 pb-28 space-y-6">
+      {/* Phone menu: covers the whole screen and scrolls by itself, so the page behind it stays where it was */}
+      {open && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="Menu" className="lg:hidden fixed inset-0 z-[70] flex flex-col bg-white animate-fade-in">
+          <div className="shrink-0 touch-none border-b border-black/5">
+            <div className="container-page flex h-14 items-center justify-between">
+              <span onClick={close}><Logo /></span>
+              <button type="button" autoFocus onClick={close} className="flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-gray-100" aria-label="Close menu">
+                <X className="h-6 w-6" />
+              </button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-none" onClick={(e) => { if (e.target.closest('a')) close(); }}>
+          {/* Always a little taller than the screen, so a swipe scrolls this and never the page behind it */}
+          <div className="container-page min-h-[calc(100%+1px)] py-4 pb-10 space-y-6">
             <section>
               <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-ink-muted">Popular services</h2>
               <div className="mt-2 grid grid-cols-2 gap-2">
@@ -156,7 +162,9 @@ export default function Header() {
               <Link to="/contact">Contact</Link>
             </section>
           </div>
-        </div>
+          </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
