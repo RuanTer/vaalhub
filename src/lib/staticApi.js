@@ -13,7 +13,7 @@
 import { serviceMatch } from './serviceMatch';
 import { searchBusinesses } from './search';
 import { SERVICE_MAP } from '../config/services';
-import { completeness } from './business';
+import { fairOrder } from './order';
 import { basedIn, covers } from './area';
 import { whatsappLink } from './track';
 
@@ -75,8 +75,8 @@ function filterBusinesses(all, p) {
     const where = r.widened ? '' : location || r.town;
     return { items: found, meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened, local: where ? found.filter((b) => basedIn(b, where)).length : found.length } };
   }
-  const items = all.filter((b) => (!location || covers(b, location)) && keep(b)).sort((a, b) =>
-    (location ? basedIn(b, location) - basedIn(a, location) : 0) || (b.featured_homepage || 0) - (a.featured_homepage || 0) || completeness(b) - completeness(a) || lc(a.business_name).localeCompare(lc(b.business_name)));
+  const items = fairOrder(all.filter((b) => (!location || covers(b, location)) && keep(b)),
+    { before: (b) => (location && basedIn(b, location) ? 1 : 0) });
   return { items, meta: { local: location ? items.filter((b) => basedIn(b, location)).length : items.length } };
 }
 
@@ -138,8 +138,8 @@ export async function staticFetch(url) {
     const limit = Math.min(parseInt(p.get('limit') || 30, 10), 50);
     const location = p.get('location');
     // Featured businesses listed for the whole Vaal show on every town's page too.
-    const items = (await load('businesses')).filter((b) => b.featured_homepage === 1
-      && (!category || b.category === category) && (!location || covers(b, location) || b.location === 'Vaal Triangle'));
+    const items = fairOrder((await load('businesses')).filter((b) => b.featured_homepage === 1
+      && (!category || b.category === category) && (!location || covers(b, location) || b.location === 'Vaal Triangle')));
     return json({ data: items.slice(0, limit), total: Math.min(items.length, limit) });
   }
   if (path === '/api/businesses/new') {

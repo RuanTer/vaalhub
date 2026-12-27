@@ -11,6 +11,7 @@
  * Featured, verified and well-reviewed businesses get a small lift among equally good matches.
  */
 import { basedIn, covers } from './area.js';
+import { fairOrder } from './order.js';
 import { SYNONYM_GROUPS, STOP_WORDS, TOWN_ALIASES } from '../config/searchSynonyms';
 
 // ── text helpers ───────────────────────────────────────────────────────────────
@@ -99,9 +100,6 @@ function buildIndex(all) {
       tagPhrases: new Set(tagList.map(phraseKey)),
       nameKey: ` ${phraseKey(b.business_name)} `,
       descKey: ` ${phraseKey(b.description)} `,
-      quality: (b.featured_homepage === 1 ? 2.5 : 0) + (b.is_verified === 1 ? 1 : 0)
-        + (b.logo_url || b.google_photo_url ? 0.5 : 0)
-        + (b.google_rating > 0 ? (b.google_rating / 5) * Math.log10((b.google_review_count || 0) + 1) : 0),
     };
   });
   for (const v of vocab.values()) { v.df = v.seen.size; delete v.seen; }
@@ -250,14 +248,21 @@ function inNameWord(doc, w) {
   return 0;
 }
 
-function conceptScore(doc, c) {
+/**
+ * How well a business fits one thing the visitor asked for:
+ * 3 it is what they do (tag, name or category), 2 it is mentioned, 1 only in passing, 0 no match.
+ * Broad steps on purpose: "Bob's Plumbing" is not a better plumber than one with another kind of name.
+ */
+function conceptFit(doc, c) {
   let best = 0;
   for (const t of c.exact) best = Math.max(best, termScore(doc, t), inNameWord(doc, t));
   if (best < W.tag) for (const t of c.related) best = Math.max(best, termScore(doc, t) * 0.92);
   if (!best) for (const t of c.fuzzy) best = Math.max(best, termScore(doc, t) * 0.75);
   if (!best) for (const t of c.prefix) best = Math.max(best, termScore(doc, t) * 0.7);
-  if (best && c.category && doc.biz.category === c.category) best += 4;
-  return best;
+  if (!best) return 0;
+  const fit = best >= 4.5 ? 3 : best >= 2.5 ? 2 : 1;
+  if (!c.category) return fit;
+  return doc.biz.category === c.category ? Math.min(3, fit + (fit < 3 ? 1 : 0)) : Math.max(1, fit - 1);
 }
 
 /**
@@ -273,46 +278,47 @@ export function searchBusinesses(all, query, { location = '' } = {}) {
   // also shows when the town was typed in the search.
   const inTown = (b) => !where || covers(b, where) || (!location && concepts.length && b.location === 'Vaal Triangle');
   if (!concepts.length) {
-    const items = index.docs.filter((d) => inTown(d.biz)).map((d) => d.biz);
-    if (where) items.sort((a, b) => basedIn(b, where) - basedIn(a, where));
+    const items = fairOrder(index.docs.filter((d) => inTown(d.biz)).map((d) => d.biz),
+      { before: (b) => (where && basedIn(b, where) ? 1 : 0) });
     return { items, town, corrected, loose: false, widened: false };
   }
 
+  // Someone typing a business name must find that business first. A word used as a tag is a service, not a name.
+  const q = phraseKey(concepts.map((c) => c.text).join(' '));
+  const isName = q && concepts.every((c) => !c.category) && !index.docs.some((d) => d.tagPhrases.has(q));
   const score = (d, strict) => {
     let total = 0;
-    let hits = 0;
     for (const c of concepts) {
-      const s = conceptScore(d, c);
-      if (s) { total += s; hits += 1; } else if (strict) return 0;
+      const s = conceptFit(d, c);
+      if (!s && strict) return 0;
+      total += s;
     }
-    if (!hits) return 0;
-    const q = phraseKey(concepts.map((c) => c.text).join(' '));
-    const fits = concepts.every((c) => !c.category || d.biz.category === c.category);
-    if (q && fits && d.nameKey.startsWith(` ${q}`)) total += 6;
-    if (q && d.nameKey === ` ${q} `) total += 10;
-    if (where && d.biz.location === where) total += 2;
-    return total + hits * 3 + d.quality;
+    if (!total) return 0;
+    if (q && d.nameKey === ` ${q} `) total += 20;
+    else if (isName && d.nameKey.startsWith(` ${q}`)) total += 10;
+    else if (isName && d.nameKey.includes(` ${q} `)) total += 5;
+    return total;
   };
 
   const run = (pool) => {
-    let scored = pool.map((d) => ({ d, s: score(d, true) })).filter((x) => x.s > 0);
+    let scored = new Map(pool.map((d) => [d.biz, score(d, true)]).filter(([, s]) => s > 0));
     let loose = false;
-    if (!scored.length && concepts.length > 1) {
-      scored = pool.map((d) => ({ d, s: score(d, false) })).filter((x) => x.s > 0);
-      loose = scored.length > 0;
+    if (!scored.size && concepts.length > 1) {
+      scored = new Map(pool.map((d) => [d.biz, score(d, false)]).filter(([, s]) => s > 0));
+      loose = scored.size > 0;
     }
-    const near = (x) => (where && basedIn(x.d.biz, where) ? 1 : 0);
-    scored.sort((a, b) => near(b) - near(a) || b.s - a.s || String(a.d.biz.business_name).localeCompare(String(b.d.biz.business_name)));
-    return { scored, loose };
+    // Based in this town first, then the best matches, then a fair shuffle
+    const items = fairOrder([...scored.keys()], { before: (b) => (where && basedIn(b, where) ? 1000 : 0) + scored.get(b) });
+    return { items, loose };
   };
-  let { scored, loose } = run(index.docs.filter((d) => inTown(d.biz)));
+  let { items, loose } = run(index.docs.filter((d) => inTown(d.biz)));
   let widened = false;
   // Nothing in that town: show the rest of the Vaal rather than an empty page (only when the town came from the words typed).
-  if (!scored.length && town && !location) {
-    ({ scored, loose } = run(index.docs));
-    widened = scored.length > 0;
+  if (!items.length && town && !location) {
+    ({ items, loose } = run(index.docs));
+    widened = items.length > 0;
   }
-  return { items: scored.map((x) => x.d.biz), town, corrected, loose, widened };
+  return { items, town, corrected, loose, widened };
 }
 
 /**

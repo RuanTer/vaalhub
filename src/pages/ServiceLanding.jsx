@@ -75,15 +75,7 @@ export default function ServiceLanding() {
       const res = await staticFetch(`/api/businesses?${params}`);
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
-      const raw = Array.isArray(data) ? data : (data.data || data.businesses || []);
-      const hasPic = (b) => (b.google_photo_url || b.logo_url ? 1 : 0);
-      const near = (b) => (locationInfo && basedIn(b, locationInfo.label) ? 1 : 0);
-      const sorted = [...raw].sort((a, b) =>
-        near(b) - near(a) || (b.featured_homepage || 0) - (a.featured_homepage || 0)
-        || (b.is_verified || 0) - (a.is_verified || 0)
-        || hasPic(b) - hasPic(a)
-        || (b.google_rating || 0) - (a.google_rating || 0));
-      setBusinesses(sorted);
+      setBusinesses(data.data || []);
     } catch (err) {
       console.error(err);
       setError('Unable to load businesses. Please try again later.');

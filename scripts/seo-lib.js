@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { loadData } from './load-data.js';
 import { alsoServes } from '../src/lib/area.js';
+import { fairOrder } from '../src/lib/order.js';
 import { firstPhone } from '../src/lib/phone.js';
 import { serviceMatch } from '../src/lib/serviceMatch.js';
 
@@ -44,12 +45,9 @@ export function serviceVisitors(service, town) {
   return businesses().filter((b) => serviceMatch(b, service) && alsoServes(b, town.name));
 }
 
+/** Same fair order as the site, with a new shuffle each day these pages are built. */
 export function rank(list) {
-  return [...list].sort((a, b) =>
-    (b.featured_homepage || 0) - (a.featured_homepage || 0)
-    || (b.is_verified || 0) - (a.is_verified || 0)
-    || (b.google_photo_url || b.logo_url ? 1 : 0) - (a.google_photo_url || a.logo_url ? 1 : 0)
-    || String(a.business_name).localeCompare(String(b.business_name)));
+  return fairOrder(list, { withSeed: new Date().toISOString().slice(0, 10) });
 }
 
 /** Plain HTML list of businesses, readable without JavaScript. */
