@@ -1,13 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  X, Phone, MessageCircle, Globe, Navigation, MapPin, Clock, BadgeCheck, Star, ArrowRight,
+  X, Phone, MessageCircle, Globe, Navigation, MapPin, Clock, Star, ArrowRight,
 } from 'lucide-react';
 import {
   businessImage, businessPath, fullSentences, firstPhone, mapsLink, openingHours, tagList, telLink, websiteUrl,
 } from '../../lib/business';
 import { areaShort } from '../../lib/area';
 import ListingTools from './ListingTools';
+import Recommend from './Recommend';
+import { BadgesExplained } from './Badges';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 
 function Action({ href, icon, label, onClick, external }) {
@@ -92,9 +94,9 @@ export default function BusinessSheet({ biz, onClose }) {
             )}
             <h2 className="text-[22px] font-bold leading-tight flex items-start gap-1.5">
               <span>{biz.business_name}</span>
-              {verified && <BadgeCheck className="mt-1 h-5 w-5 shrink-0 text-blue-600" aria-label="Verified" />}
             </h2>
             <p className="mt-1 text-sm text-ink-muted">{[biz.category, areaShort(biz)].filter(Boolean).join(' · ')}</p>
+            <BadgesExplained biz={biz} className="mt-2" />
             {biz.google_rating > 0 && (
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -143,6 +145,8 @@ export default function BusinessSheet({ biz, onClose }) {
                 </div>
               )}
             </dl>
+
+            <Recommend key={biz.business_id} biz={biz} className="mt-5" />
 
             {tags.length > 0 && (
               <div className="mt-5 flex flex-wrap gap-1.5">

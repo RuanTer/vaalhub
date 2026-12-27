@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
-  Phone, MessageCircle, Globe, Navigation, MapPin, Clock, Mail, BadgeCheck, Star, FileText, Tag, ZoomIn, X, Search,
+  Phone, MessageCircle, Globe, Navigation, MapPin, Clock, Mail, Star, FileText, Tag, ZoomIn, X, Search,
 } from 'lucide-react';
 import { buildBusinessMeta } from '../hooks/useSEO';
 import { staticFetch } from '../lib/staticApi';
 import { trackBusinessAction, whatsappLink } from '../lib/track';
 import {
-  SITE_URL, slugify, businessImage, mediaUrl, cleanText, fullSentences, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
+  SITE_URL, slugify, businessPath, businessImage, mediaUrl, cleanText, fullSentences, telLink, firstPhone, mapsLink, websiteUrl, openingHours, tagList,
 } from '../lib/business';
 import { businessCache } from '../components/business/openBusiness';
 import { areaLong } from '../lib/area';
 import ListingTools from '../components/business/ListingTools';
+import Recommend from '../components/business/Recommend';
+import { BadgesExplained } from '../components/business/Badges';
 import BusinessCard from '../components/business/BusinessCard';
 import { SERVICE_PAGES } from '../config/services';
 
@@ -47,8 +49,26 @@ function Row({ icon, label, children }) {
   );
 }
 
+/** The owner sends happy customers straight to the recommendation form. */
+function AskCustomers({ biz }) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = `${SITE_URL}${businessPath(biz)}/?recommend=1`;
+    const text = `Happy with our work? Please recommend ${biz.business_name} on VaalHub:`;
+    if (navigator.share) {
+      try { await navigator.share({ text, url }); } catch { /* they closed the share menu */ }
+      return;
+    }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); setCopied(true); } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`, '_blank', 'noopener');
+    }
+  };
+  return <button type="button" onClick={share} className="btn border border-white/25 text-white hover:bg-white/10">{copied ? 'Link copied' : 'Ask customers to recommend you'}</button>;
+}
+
 export default function BusinessDetail() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const [state, setState] = useState({ id: null, business: businessCache.get(String(id)) || null, error: null });
   const [related, setRelated] = useState([]);
   const [promoZoomed, setPromoZoomed] = useState(false);
@@ -132,7 +152,6 @@ export default function BusinessDetail() {
             {business.featured_homepage === 1 && <p className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</p>}
             <h1 className="text-[26px] sm:text-3xl font-extrabold leading-tight flex items-start gap-2">
               <span>{name}</span>
-              {verified && <BadgeCheck className="mt-1.5 h-6 w-6 shrink-0 text-blue-600" aria-label="Verified business" />}
             </h1>
             <p className="mt-1 text-[15px] text-ink-muted">
               {business.category}
@@ -141,6 +160,7 @@ export default function BusinessDetail() {
               )}
             </p>
             {areaLong(business) && <p className="mt-1 text-[15px] font-medium text-ink-soft">{areaLong(business)}</p>}
+            <BadgesExplained biz={business} className="mt-2.5" />
             {business.google_rating > 0 && (
               <p className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-semibold">
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden="true" />
@@ -266,6 +286,8 @@ export default function BusinessDetail() {
           </section>
         )}
 
+        <Recommend key={`r${business.business_id}`} biz={business} className="mt-4" startOpen={params.get('recommend') === '1'} />
+
         {/* Owner box */}
         <section className="mt-6 rounded-3xl bg-ink p-5 text-white">
           <h2 className="text-lg font-bold text-white">Is this your business?</h2>
@@ -274,6 +296,7 @@ export default function BusinessDetail() {
             {!verified && <Link to={`/claim-business?id=${business.business_id}&name=${encodeURIComponent(name)}`} className="btn-primary">Claim this listing</Link>}
             <Link to={`/update-listing?id=${business.business_id}&name=${encodeURIComponent(name)}`} className="btn border border-white/25 text-white hover:bg-white/10">Update details</Link>
             <Link to="/advertise" className="btn border border-white/25 text-white hover:bg-white/10">Get featured</Link>
+            {verified && <AskCustomers biz={business} />}
           </div>
         </section>
 

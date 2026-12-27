@@ -1,4 +1,5 @@
-import { BadgeCheck, MessageCircle, Phone, Star, MapPin } from 'lucide-react';
+import Badges from './Badges';
+import { MessageCircle, Phone, Star, MapPin } from 'lucide-react';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 import { useShown } from '../../lib/useShown';
 import { businessImage, fullSentences, telLink } from '../../lib/business';
@@ -45,7 +46,6 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
   const open = useOpenBusiness();
   const isFeatured = featured || biz.featured_homepage === 1;
   const shownRef = useShown(biz, isFeatured);
-  const verified = biz.is_verified === 1;
   const meta = [biz.category, areaShort(biz)].filter(Boolean).join(' · ');
 
   if (variant === 'tile') {
@@ -62,8 +62,8 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
           {isFeatured && <span className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</span>}
           <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 flex items-start gap-1">
             <span>{biz.business_name}</span>
-            {verified && <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" aria-label="Verified" />}
           </h3>
+          <Badges biz={biz} />
           {meta && <p className="text-[13px] text-ink-muted line-clamp-1">{meta}</p>}
           <Rating biz={biz} />
         </div>
@@ -88,8 +88,8 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
         {isFeatured && <span className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</span>}
         <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 flex items-start gap-1">
           <span>{biz.business_name}</span>
-          {verified && <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" aria-label="Verified" />}
         </h3>
+        <Badges biz={biz} className="mt-1" />
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
           {meta && (
             <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">

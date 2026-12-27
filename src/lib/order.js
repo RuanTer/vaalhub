@@ -29,6 +29,13 @@ function group(biz) {
   return biz.phone || biz.whatsapp ? 2 : 3;
 }
 
+/** For one town: Featured, joined and based there, joined and travels there, then based there, then the rest. */
+export function townPlace(biz, isHere) {
+  if (biz.featured_homepage === 1) return 4;
+  if (biz.is_verified === 1) return isHere ? 3 : 2;
+  return isHere ? 1 : 0;
+}
+
 /** `before(biz)`: anything that must come before the fair order, highest first (best match, based in this town). */
 export function fairOrder(list, { before = () => 0, withSeed } = {}) {
   if (!withSeed && !seed) seed = visitSeed();

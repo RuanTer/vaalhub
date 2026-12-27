@@ -13,7 +13,7 @@
 import { serviceMatch } from './serviceMatch';
 import { searchBusinesses } from './search';
 import { SERVICE_MAP } from '../config/services';
-import { fairOrder } from './order';
+import { fairOrder, townPlace } from './order';
 import { basedIn, covers } from './area';
 import { whatsappLink } from './track';
 
@@ -76,7 +76,7 @@ function filterBusinesses(all, p) {
     return { items: found, meta: { town: r.town, corrected: r.corrected, loose: r.loose, widened: r.widened, local: where ? found.filter((b) => basedIn(b, where)).length : found.length } };
   }
   const items = fairOrder(all.filter((b) => (!location || covers(b, location)) && keep(b)),
-    { before: (b) => (location && basedIn(b, location) ? 1 : 0) });
+    { before: (b) => (location ? townPlace(b, basedIn(b, location)) : 0) });
   return { items, meta: { local: location ? items.filter((b) => basedIn(b, location)).length : items.length } };
 }
 

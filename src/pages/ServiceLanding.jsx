@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import React from 'react';
-import { basedIn } from '../lib/area';
 import TownResults from '../components/business/TownResults';
 import FeaturedStrip from '../components/business/FeaturedStrip';
 import { serviceIcon } from '../config/serviceIcons';
@@ -294,7 +293,7 @@ export default function ServiceLanding() {
           </div>
         )}
 
-        <TownResults items={businesses} town={locationInfo?.label} local={locationInfo ? businesses.filter((b) => basedIn(b, locationInfo.label)).length : businesses.length} />
+        <TownResults items={businesses} town={locationInfo?.label} />
 
         <div className="mt-6 card flex items-center justify-between gap-3 p-4">
           <p className="text-[15px]">

@@ -398,7 +398,7 @@ export function buildServiceMeta({ service, location, businesses = [] }) {
         name: `Are there verified ${service.toLowerCase()} businesses on VaalHub?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Yes, VaalHub verifies local businesses. Verified businesses display a blue verified badge. You can filter the directory to show only verified businesses.`,
+          text: `Yes, VaalHub verifies local businesses. Verified businesses display a green Verified label. You can filter the directory to show only verified businesses.`,
         },
       },
     ],

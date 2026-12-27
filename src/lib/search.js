@@ -11,7 +11,7 @@
  * Featured, verified and well-reviewed businesses get a small lift among equally good matches.
  */
 import { basedIn, covers } from './area.js';
-import { fairOrder } from './order.js';
+import { fairOrder, townPlace } from './order.js';
 import { SYNONYM_GROUPS, STOP_WORDS, TOWN_ALIASES } from '../config/searchSynonyms';
 
 // ── text helpers ───────────────────────────────────────────────────────────────
@@ -280,7 +280,7 @@ export function searchBusinesses(all, query, { location = '' } = {}) {
   const inTown = (b) => !where || covers(b, where) || (!location && concepts.length && b.location === 'Vaal Triangle');
   if (!concepts.length) {
     const items = fairOrder(index.docs.filter((d) => inTown(d.biz)).map((d) => d.biz),
-      { before: (b) => (where && basedIn(b, where) ? 1 : 0) });
+      { before: (b) => (where ? townPlace(b, basedIn(b, where)) : 0) });
     return { items, town, corrected, loose: false, widened: false };
   }
 
@@ -308,8 +308,18 @@ export function searchBusinesses(all, query, { location = '' } = {}) {
       scored = new Map(pool.map((d) => [d.biz, score(d, false)]).filter(([, s]) => s > 0));
       loose = scored.size > 0;
     }
-    // Based in this town first, then the best matches, then a fair shuffle
-    const items = fairOrder([...scored.keys()], { before: (b) => (where && basedIn(b, where) ? 1000 : 0) + scored.get(b) });
+    // The business they typed the name of, then joined businesses that fully match, then based in this town,
+    // then the best matches, then a fair shuffle
+    const full = concepts.length * 3;
+    const items = fairOrder([...scored.keys()], {
+      before: (b) => {
+        const s = scored.get(b);
+        const here = where ? basedIn(b, where) : false;
+        if (s >= full + 5) return 100000 + s;
+        const top = s >= full ? townPlace(b, here) : 0;
+        return (top > 1 ? top * 10000 : 0) + (here ? 1000 : 0) + s;
+      },
+    });
     return { items, loose };
   };
   let { items, loose } = run(index.docs.filter((d) => inTown(d.biz)));

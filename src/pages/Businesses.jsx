@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ChevronDown, MessageCircle } from 'lucide-react';
+import { ChevronDown, MessageCircle, BadgeCheck } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
 import { TOWNS } from '../config/constants';
 import TownResults from '../components/business/TownResults';
@@ -143,6 +143,9 @@ export default function Businesses() {
             <button type="button" onClick={() => setFilter({ whatsapp: !filters.whatsapp })} className={filters.whatsapp ? 'chip-active' : 'chip'} aria-pressed={filters.whatsapp}>
               <MessageCircle className="h-4 w-4" aria-hidden="true" />WhatsApp
             </button>
+            <button type="button" onClick={() => setFilter({ verified: !filters.verified })} className={filters.verified ? 'chip-active' : 'chip'} aria-pressed={filters.verified}>
+              <BadgeCheck className="h-4 w-4" aria-hidden="true" />Verified
+            </button>
             <span className="h-6 w-px shrink-0 bg-black/10" aria-hidden="true" />
             {TOWNS.map((t) => (
               <button
@@ -204,7 +207,7 @@ export default function Businesses() {
           <NotFoundHelp key={filterKey} none search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />
         )}
 
-        <TownResults items={items} local={Math.min(meta.local ?? items.length, items.length)} town={filters.location || searchTown} />
+        <TownResults items={items} town={filters.location || searchTown} />
 
         {!error && !loading && total > 0 && total < 4 && (filters.search || filters.tag) && (
           <NotFoundHelp key={filterKey} search={filters.search || filters.tag} town={filters.location} onAllTowns={() => setFilter({ location: '' })} />
