@@ -262,6 +262,7 @@ function conceptFit(doc, c) {
   if (!best) return 0;
   const fit = best >= 4.5 ? 3 : best >= 2.5 ? 2 : 1;
   if (!c.category) return fit;
+  if (doc.biz.is_verified === 1 && best >= W.name) return 3;    // the owner chose this tag, whatever the category
   return doc.biz.category === c.category ? Math.min(3, fit + (fit < 3 ? 1 : 0)) : Math.max(1, fit - 1);
 }
 
