@@ -3,15 +3,17 @@ import { staticFetch } from '../../lib/staticApi';
 import BusinessCard from './BusinessCard';
 import FeaturedCard from './FeaturedCard';
 
-/** Swipeable row of featured (paid) businesses. Hidden when there are none. */
-export default function FeaturedStrip({ title = 'Featured businesses', category = '', location = '' }) {
+/**
+ * Swipeable row of featured (paid) businesses, for the home page and town pages. Hidden when there are none.
+ * Service pages show them through TownResults, and only the ones that offer that service.
+ */
+export default function FeaturedStrip({ title = 'Featured businesses', location = '' }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     const p = new URLSearchParams({ limit: '12' });
-    if (category) p.set('category', category);
     if (location) p.set('location', location);
     staticFetch(`/api/businesses/featured?${p}`).then((r) => r.json()).then((d) => setItems(d.data || [])).catch(() => {});
-  }, [category, location]);
+  }, [location]);
 
   if (!items.length) return null;
   return (

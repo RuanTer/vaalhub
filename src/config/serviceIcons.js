@@ -2,6 +2,7 @@ import {
   Wrench, Zap, Sun, Car, Leaf, Sparkles, Shield, BrickWall, Scissors, Smile, Scale, Calculator,
   Stethoscope, PawPrint, Hammer, Paintbrush, Truck, GraduationCap, Utensils, Coffee, Pizza, Dumbbell,
   Building2, Briefcase, KeyRound, Bug, Flower2, Baby, Pill, Activity, Droplets, Fence, Home,
+  Laptop, Cctv, AirVent, DoorOpen, CookingPot, Waves, TreePine, Trash2, BatteryCharging, Cake, Beef, Tent, Glasses, Printer, Globe, BedDouble, School,
   PartyPopper, Camera, Store, HeartPulse, Flame, Construction, Package, Gem, Landmark,
 } from 'lucide-react';
 
@@ -18,6 +19,10 @@ const ICONS = {
   tutoring: GraduationCap, 'driving-school': Car, restaurant: Utensils, takeaway: Utensils,
   pizza: Pizza, steakhouse: Utensils, 'coffee-shop': Coffee, catering: Utensils,
   'function-venue': PartyPopper, 'wedding-venue': PartyPopper, photography: Camera,
+  'computer-repairs': Laptop, cctv: Cctv, aircon: AirVent, 'gate-motors': DoorOpen, kitchens: CookingPot, 'building-supplies': Hammer,
+  'swimming-pools': Waves, 'tree-felling': TreePine, 'rubble-removal': Trash2, 'auto-electrician': BatteryCharging, 'car-dealer': Car,
+  courier: Package, cakes: Cake, butchery: Beef, 'party-hire': Tent, photographer: Camera, 'nail-salon': Gem, optometrist: Glasses,
+  printing: Printer, 'web-design': Globe, 'guest-house': BedDouble, school: School,
   medical: HeartPulse, business: Briefcase, office: Building2,
 };
 

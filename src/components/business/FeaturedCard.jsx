@@ -4,6 +4,8 @@ import { useShown } from '../../lib/useShown';
 import { fullSentences, telLink, websiteUrl } from '../../lib/business';
 import { areaShort } from '../../lib/area';
 import { useOpenBusiness } from './openBusiness';
+import { NameWithTick, Recommended } from './Badges';
+import { whatTheyDo } from '../../lib/whatTheyDo';
 import { Rating, Thumb } from './BusinessCard';
 
 /** A single featured business, across the full width, with its contact buttons. */
@@ -19,9 +21,9 @@ export default function FeaturedCard({ biz }) {
       <button type="button" onClick={() => open(biz)} aria-label={`Open ${biz.business_name}`} className="flex w-full items-center gap-4 p-4 text-left">
         <Thumb biz={biz} className="h-28 w-28 shrink-0 rounded-xl border border-black/5 sm:h-32 sm:w-40" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[17px] font-bold leading-snug text-ink">{biz.business_name}</span>
-          <span className="block text-[13px] text-ink-muted">{[biz.category, areaShort(biz)].filter(Boolean).join(' · ')}</span>
-          <span className="mt-0.5 block"><Rating biz={biz} /></span>
+          <span className="block text-[17px] font-bold leading-snug text-ink"><NameWithTick biz={biz} /></span>
+          <span className="block text-[13px] text-ink-muted">{[whatTheyDo(biz), areaShort(biz)].filter(Boolean).join(' · ')}</span>
+          <span className="mt-0.5 flex flex-wrap gap-x-3"><Rating biz={biz} /><Recommended biz={biz} /></span>
           {biz.description && <span className="mt-1 line-clamp-2 text-[13px] text-ink-soft">{fullSentences(biz.description)}</span>}
         </span>
       </button>

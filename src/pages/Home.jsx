@@ -126,9 +126,9 @@ export default function Home() {
       <section className="container-page py-7">
         <div className="rounded-3xl bg-ink p-6 sm:p-10 text-white">
           <h2 className="text-2xl font-bold text-white">Own a business in the Vaal?</h2>
-          <p className="mt-2 text-[15px] text-white/75 max-w-xl">Your basic listing is free. Claim it to get the verified badge, or get featured at the top of your service and town pages.</p>
+          <p className="mt-2 text-[15px] text-white/75 max-w-xl">Your basic listing is free. Claim it to get the verified tick, or get featured at the top of your service and town pages.</p>
           <ul className="mt-4 space-y-2 text-[15px] text-white/85">
-            <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-vaal-orange-400" aria-hidden="true" />Verified badge once you claim it</li>
+            <li className="flex items-center gap-2"><BadgeCheck className="h-5 w-5 text-vaal-orange-400" aria-hidden="true" />Verified tick once you claim it</li>
             <li className="flex items-center gap-2"><MessageCircle className="h-5 w-5 text-vaal-orange-400" aria-hidden="true" />Customers call or WhatsApp you in one tap</li>
           </ul>
           <div className="mt-5 flex flex-col sm:flex-row gap-2.5">

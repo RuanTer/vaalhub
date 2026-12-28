@@ -1,8 +1,9 @@
-import Badges from './Badges';
-import { MessageCircle, Phone, Star, MapPin } from 'lucide-react';
+import { NameWithTick, Recommended } from './Badges';
+import { whatTheyDo } from '../../lib/whatTheyDo';
+import { MessageCircle, Phone, Star } from 'lucide-react';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 import { useShown } from '../../lib/useShown';
-import { businessImage, fullSentences, telLink } from '../../lib/business';
+import { businessImage, fullSentences, telLink, withoutName } from '../../lib/business';
 import { areaShort } from '../../lib/area';
 import { useOpenBusiness } from './openBusiness';
 
@@ -46,7 +47,7 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
   const open = useOpenBusiness();
   const isFeatured = featured || biz.featured_homepage === 1;
   const shownRef = useShown(biz, isFeatured);
-  const meta = [biz.category, areaShort(biz)].filter(Boolean).join(' · ');
+  const meta = [whatTheyDo(biz), areaShort(biz)].filter(Boolean).join(' · ');
 
   if (variant === 'tile') {
     return (
@@ -60,12 +61,10 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
         <Thumb biz={biz} className="aspect-[4/3] w-full" />
         <div className="p-3.5 flex-1 flex flex-col gap-1">
           {isFeatured && <span className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</span>}
-          <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 flex items-start gap-1">
-            <span>{biz.business_name}</span>
-          </h3>
-          <Badges biz={biz} />
+          <h3 className="text-[15px] font-semibold leading-snug line-clamp-2"><NameWithTick biz={biz} /></h3>
           {meta && <p className="text-[13px] text-ink-muted line-clamp-1">{meta}</p>}
           <Rating biz={biz} />
+          <Recommended biz={biz} />
         </div>
       </button>
     );
@@ -86,20 +85,15 @@ export default function BusinessCard({ biz, variant = 'row', featured = false })
       <Thumb biz={biz} className="h-[72px] w-[72px] shrink-0 rounded-xl border border-black/5" />
       <div className="min-w-0 flex-1">
         {isFeatured && <span className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</span>}
-        <h3 className="text-[15px] font-semibold leading-snug line-clamp-2 flex items-start gap-1">
-          <span>{biz.business_name}</span>
-        </h3>
-        <Badges biz={biz} className="mt-1" />
+        <h3 className="text-[15px] font-semibold leading-snug line-clamp-2"><NameWithTick biz={biz} /></h3>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
           {meta && (
-            <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              {meta}
-            </span>
+            <span className="text-[13px] text-ink-muted">{meta}</span>
           )}
           <Rating biz={biz} />
+          <Recommended biz={biz} />
         </div>
-        {biz.description && <p className="mt-1 text-[13px] text-ink-muted line-clamp-1">{fullSentences(biz.description)}</p>}
+        {biz.description && <p className="mt-1 text-[13px] text-ink-muted line-clamp-1">{withoutName(fullSentences(biz.description), biz.business_name)}</p>}
       </div>
     </button>
       {(tel || wa) && (

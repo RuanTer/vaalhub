@@ -108,3 +108,13 @@ export function missingDetails(biz) {
     !biz.address && 'Address',
   ].filter(Boolean);
 }
+
+/** On a card the name is already the heading, so a description that opens with it starts at the next words. */
+export function withoutName(text, name) {
+  const t = String(text || '').trim();
+  const n = String(name || '').trim();
+  if (!n || !t.toLowerCase().startsWith(n.toLowerCase())) return t;
+  const rest = t.slice(n.length).replace(/^[\s:,.-]+/, '');
+  // Only when a new line or sentence follows: "Molly offers cleaning" must keep its name
+  return /^\s*[\n:.-]/.test(t.slice(n.length)) && rest.length > 15 ? rest : t;
+}

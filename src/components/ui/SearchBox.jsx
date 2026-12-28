@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, Wrench, Tag, Store, ArrowRight } from 'lucide-react';
 import { loadBusinesses } from '../../lib/staticApi';
 import { suggest } from '../../lib/search';
-import { SERVICE_PAGES } from '../../config/services';
+import { LISTED_SERVICES } from '../../config/services';
 import { TOWNS } from '../../config/constants';
+import { whatTheyDo } from '../../lib/whatTheyDo';
 import { useOpenBusiness } from '../business/openBusiness';
 
 /**
@@ -30,7 +31,7 @@ export default function SearchBox({
     let alive = true;
     const t = setTimeout(() => {
       loadBusinesses().then((all) => {
-        if (alive) setFound({ q, ...suggest(all, q, SERVICE_PAGES, { location }) });
+        if (alive) setFound({ q, ...suggest(all, q, LISTED_SERVICES, { location }) });
       });
     }, 120);
     return () => { alive = false; clearTimeout(t); };
@@ -48,7 +49,7 @@ export default function SearchBox({
   const options = fresh ? [
     ...found.services.map((s) => ({ kind: 'service', key: `s-${s.slug}`, label: s.label, hint: location ? `in ${location}` : 'service page', item: s })),
     ...found.tags.map((t) => ({ kind: 'tag', key: `t-${t.tag}`, label: t.tag, hint: `${t.count} ${t.count === 1 ? 'business' : 'businesses'}`, item: t })),
-    ...found.businesses.map((b) => ({ kind: 'business', key: `b-${b.business_id}`, label: b.business_name, hint: [b.category, b.location].filter(Boolean).join(' · '), item: b })),
+    ...found.businesses.map((b) => ({ kind: 'business', key: `b-${b.business_id}`, label: b.business_name, hint: [whatTheyDo(b), b.location].filter(Boolean).join(' · '), item: b })),
   ] : [];
   const open = focused && fresh;
 

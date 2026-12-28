@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Search, ChevronRight } from 'lucide-react';
 import { buildPageMeta } from '../hooks/useSEO';
-import { SERVICE_PAGES } from '../config/services';
+import { SERVICE_GROUPS, SERVICE_MAP } from '../config/services';
 import { serviceIcon } from '../config/serviceIcons';
 
 export default function ServicesIndex() {
   const [q, setQ] = useState('');
   const groups = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return SERVICE_PAGES.filter((s) => !needle || s.label.toLowerCase().includes(needle) || s.searchTag.includes(needle))
-      .reduce((acc, s) => { (acc[s.category] = acc[s.category] || []).push(s); return acc; }, {});
+    const fits = (s) => !needle || [s.label, s.searchTag, ...(s.also || [])].some((w) => w.toLowerCase().includes(needle));
+    return SERVICE_GROUPS.map((g) => ({ title: g.title, items: g.slugs.map((x) => SERVICE_MAP[x]).filter(fits) })).filter((g) => g.items.length);
   }, [q]);
 
   return (
@@ -31,9 +31,9 @@ export default function ServicesIndex() {
       </section>
 
       <div className="container-page py-6 space-y-7">
-        {Object.entries(groups).map(([cat, items]) => (
+        {groups.map(({ title: cat, items }) => (
           <section key={cat}>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-ink-muted">{cat}</h2>
+            <h2 className="text-[17px] font-bold">{cat}</h2>
             <ul className="mt-2 card divide-y divide-black/5 overflow-hidden sm:grid sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
               {items.map((s) => {
                 const Icon = serviceIcon(s.slug);
@@ -50,7 +50,7 @@ export default function ServicesIndex() {
             </ul>
           </section>
         ))}
-        {Object.keys(groups).length === 0 && (
+        {groups.length === 0 && (
           <div className="card p-6 text-center">
             <p className="font-semibold">No service called that yet.</p>
             <Link to={`/businesses?search=${encodeURIComponent(q.trim())}`} className="btn-primary mt-3">Search the directory for "{q.trim()}"</Link>

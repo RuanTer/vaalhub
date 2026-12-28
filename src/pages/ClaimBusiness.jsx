@@ -80,7 +80,7 @@ export default function ClaimBusiness() {
               with a quick call or WhatsApp to the number on the listing.
             </p>
             <p className="text-gray-500 text-sm mb-8">
-              Once confirmed, your listing gets the verified badge, usually within 1 to 2 business days.
+              Once confirmed, your listing gets the verified tick, usually within 1 to 2 business days.
               You can send changes to your listing any time from the "Update details" button on your page.
             </p>
             <Link
@@ -117,7 +117,7 @@ export default function ClaimBusiness() {
           <p className="text-gray-600">
             Claiming{' '}
             <span className="font-semibold text-gray-800">"{businessName}"</span>{' '}
-            on VaalHub. Once we've confirmed it's yours, your listing shows the Verified badge.
+            on VaalHub. Once we've confirmed it's yours, your listing shows the Verified tick.
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export default function ClaimBusiness() {
           <ol className="space-y-1.5 text-sm text-orange-800">
             <li className="flex gap-2"><span className="font-bold">1.</span> Fill in the form below</li>
             <li className="flex gap-2"><span className="font-bold">2.</span> We call or WhatsApp the number on the listing to confirm it's yours</li>
-            <li className="flex gap-2"><span className="font-bold">3.</span> Your listing gets the Verified badge, usually within 1–2 business days</li>
+            <li className="flex gap-2"><span className="font-bold">3.</span> Your listing gets the Verified tick, usually within 1–2 business days</li>
             <li className="flex gap-2"><span className="font-bold">4.</span> Send us changes any time with "Update details" on your listing</li>
           </ol>
         </div>

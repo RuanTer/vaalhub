@@ -134,12 +134,11 @@ export async function staticFetch(url) {
     return json(paginate(items, p, 3));
   }
   if (path === '/api/businesses/featured') {
-    const category = p.get('category');
     const limit = Math.min(parseInt(p.get('limit') || 30, 10), 50);
     const location = p.get('location');
     // Featured businesses listed for the whole Vaal show on every town's page too.
     const items = fairOrder((await load('businesses')).filter((b) => b.featured_homepage === 1
-      && (!category || b.category === category) && (!location || covers(b, location) || b.location === 'Vaal Triangle')));
+      && (!location || covers(b, location) || b.location === 'Vaal Triangle')));
     return json({ data: items.slice(0, limit), total: Math.min(items.length, limit) });
   }
   if (path === '/api/businesses/new') {

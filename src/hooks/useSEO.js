@@ -390,7 +390,7 @@ export function buildServiceMeta({ service, location, businesses = [] }) {
         name: `How do I choose the best ${service.toLowerCase()} in ${locationLabel}?`,
         acceptedAnswer: {
           '@type': 'Answer',
-          text: `Check Google reviews and ratings on VaalHub, compare services offered, and contact multiple businesses for quotes. Look for verified businesses with the VaalHub verified badge.`,
+          text: `Check Google reviews and ratings on VaalHub, compare services offered, and contact multiple businesses for quotes. Look for verified businesses with the VaalHub verified tick.`,
         },
       },
       {

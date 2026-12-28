@@ -7,7 +7,7 @@
  */
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { SERVICE_PAGES } from '../src/config/services.js';
+import { SERVICE_PAGES, inSentence } from '../src/config/services.js';
 import { TOWNS, pageUrl, esc, writePage, serviceMatches, serviceVisitors, rank, bizListHtml, itemListLd, breadcrumbLd } from './seo-lib.js';
 
 const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -17,7 +17,7 @@ let hidden = 0;
 for (const s of SERVICE_PAGES) {
   const all = rank(serviceMatches(s));
   const label = s.label;
-  const lower = label.toLowerCase();
+  const lower = inSentence(label);
 
   writePage(OUT, `/businesses/services/${s.slug}`, {
     title: `${label} in the Vaal Triangle${all.length ? ` (${all.length} listed)` : ''} | VaalHub`,

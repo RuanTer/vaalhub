@@ -2,32 +2,43 @@ import { BadgeCheck, ThumbsUp } from 'lucide-react';
 
 /** From this many approved recommendations a business carries the Recommended label. */
 export const RECOMMENDED_FROM = 5;
-const pill = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-semibold';
 
-/** The labels that help someone choose: Verified (owner joined, we checked) and Recommended (by local customers). */
-export default function Badges({ biz, className = '' }) {
-  const n = biz.recommendations || 0;
-  if (biz.is_verified !== 1 && !n) return null;
+/** A business name with a small green tick right after it when the owner joined and we checked it. */
+export function NameWithTick({ biz, name = biz.business_name, big = false }) {
+  if (biz.is_verified !== 1) return <span>{name}</span>;
+  const words = String(name || '').trim().split(' ');
+  const last = words.pop();
   return (
-    <span className={`flex flex-wrap items-center gap-1.5 ${className}`}>
-      {biz.is_verified === 1 && <span className={`${pill} bg-green-100 text-green-800`}><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Verified</span>}
-      {n >= RECOMMENDED_FROM && <span className={`${pill} bg-amber-100 text-amber-900`}><ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />Recommended ({n})</span>}
-      {n > 0 && n < RECOMMENDED_FROM && <span className="inline-flex items-center gap-1 text-[12px] font-medium text-ink-muted"><ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />{n} {n === 1 ? 'person recommends' : 'people recommend'} it</span>}
+    <span>
+      {words.join(' ')}{words.length > 0 && ' '}
+      {/* The tick stays on the same line as the last word */}
+      <span className={words.length ? 'whitespace-nowrap' : ''}>
+        {last}
+        <BadgeCheck className={`ml-1 inline-block align-[-0.15em] fill-green-600 text-white ${big ? 'h-6 w-6' : 'h-[18px] w-[18px]'}`} role="img" aria-label="Verified" />
+      </span>
     </span>
   );
 }
 
-/** The same labels with a plain explanation, for the pop-up card and the full page. */
-export function BadgesExplained({ biz, className = '' }) {
+/** How many local customers recommend it: small text, next to the Google rating. */
+export function Recommended({ biz }) {
   const n = biz.recommendations || 0;
-  if (biz.is_verified !== 1 && !n) return null;
+  if (!n) return null;
   return (
-    <div className={className}>
-      <Badges biz={biz} />
-      <p className="mt-1.5 text-[13px] text-ink-muted">
-        {[biz.is_verified === 1 && 'The owner runs this listing and VaalHub checked it.',
-          n >= RECOMMENDED_FROM && `${n} local customers recommend it.`].filter(Boolean).join(' ')}
-      </p>
+    <span className={`inline-flex items-center gap-1 text-[13px] ${n >= RECOMMENDED_FROM ? 'font-semibold text-amber-800' : 'text-ink-muted'}`}>
+      <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+      {n >= RECOMMENDED_FROM ? `Recommended (${n})` : `${n} ${n === 1 ? 'person recommends' : 'people recommend'} it`}
+    </span>
+  );
+}
+
+/** The same in plain words, for the pop-up card and the full page. */
+export function BadgesExplained({ biz, className = '' }) {
+  if (biz.is_verified !== 1 && !biz.recommendations) return null;
+  return (
+    <div className={`space-y-0.5 ${className}`}>
+      {biz.is_verified === 1 && <p className="text-[13px] text-ink-muted"><span className="font-semibold text-green-800">Verified.</span> The owner runs this listing and VaalHub checked it.</p>}
+      <Recommended biz={biz} />
     </div>
   );
 }

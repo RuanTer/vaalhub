@@ -14,9 +14,11 @@ import { businessCache } from '../components/business/openBusiness';
 import { areaLong } from '../lib/area';
 import ListingTools from '../components/business/ListingTools';
 import Recommend from '../components/business/Recommend';
-import { BadgesExplained } from '../components/business/Badges';
+import { BadgesExplained, NameWithTick } from '../components/business/Badges';
 import BusinessCard from '../components/business/BusinessCard';
-import { SERVICE_PAGES } from '../config/services';
+import { LISTED_SERVICES, inSentence } from '../config/services';
+import { servicesOf } from '../lib/serviceMatch';
+import { whatTheyDo } from '../lib/whatTheyDo';
 
 function BigAction({ href, icon, label, onClick, external, primary }) {
   if (!href) return null;
@@ -91,7 +93,8 @@ export default function BusinessDetail() {
   useEffect(() => {
     if (!business) return undefined;
     let alive = true;
-    const p = new URLSearchParams({ category: business.category || '', location: business.location || '', limit: '40' });
+    const main = servicesOf(business, LISTED_SERVICES)[0];
+    const p = new URLSearchParams({ ...(main ? { service: main.slug } : { category: business.category || '' }), location: business.location || '', limit: '40' });
     staticFetch(`/api/businesses?${p}`).then((r) => r.json())
       .then((d) => { if (alive) setRelated((d.data || []).filter((b) => b.business_id !== business.business_id && b.location === business.location).slice(0, 6)); })
       .catch(() => {});
@@ -130,7 +133,7 @@ export default function BusinessDetail() {
   const verified = business.is_verified === 1;
   const track = (a) => () => trackBusinessAction(a, business);
   const townSlug = slugify(business.location || '');
-  const services = SERVICE_PAGES.filter((s) => tags.some((t) => t.toLowerCase() === s.searchTag)).slice(0, 4);
+  const services = servicesOf(business, LISTED_SERVICES).slice(0, 4);
 
   return (
     <>
@@ -150,11 +153,9 @@ export default function BusinessDetail() {
           </div>
           <div className="p-5 sm:p-7">
             {business.featured_homepage === 1 && <p className="text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</p>}
-            <h1 className="text-[26px] sm:text-3xl font-extrabold leading-tight flex items-start gap-2">
-              <span>{name}</span>
-            </h1>
+            <h1 className="text-[26px] sm:text-3xl font-extrabold leading-tight"><NameWithTick biz={business} name={name} big /></h1>
             <p className="mt-1 text-[15px] text-ink-muted">
-              {business.category}
+              {whatTheyDo(business)}
               {business.location && (
                 <> in <Link to={`/towns/${townSlug}`} className="font-semibold text-ink-soft underline-offset-2 hover:underline">{business.location}</Link></>
               )}
@@ -291,7 +292,7 @@ export default function BusinessDetail() {
         {/* Owner box */}
         <section className="mt-6 rounded-3xl bg-ink p-5 text-white">
           <h2 className="text-lg font-bold text-white">Is this your business?</h2>
-          <p className="mt-1 text-[15px] text-white/75">{verified ? 'Keep your details up to date, or get featured at the top of your pages.' : 'Claim it for free to get the verified badge and keep your details current.'}</p>
+          <p className="mt-1 text-[15px] text-white/75">{verified ? 'Keep your details up to date, or get featured at the top of your pages.' : 'Claim it for free to get the verified tick and keep your details current.'}</p>
           <div className="mt-4 flex flex-col sm:flex-row gap-2">
             {!verified && <Link to={`/claim-business?id=${business.business_id}&name=${encodeURIComponent(name)}`} className="btn-primary">Claim this listing</Link>}
             <Link to={`/update-listing?id=${business.business_id}&name=${encodeURIComponent(name)}`} className="btn border border-white/25 text-white hover:bg-white/10">Update details</Link>
@@ -302,7 +303,7 @@ export default function BusinessDetail() {
 
         {related.length > 0 && (
           <section className="mt-8">
-            <h2 className="section-title">More {(business.category || 'businesses').toLowerCase()} in {business.location || 'the Vaal'}</h2>
+            <h2 className="section-title">{services[0] ? `More ${inSentence(services[0].label)} businesses` : 'More businesses'} in {business.location || 'the Vaal'}</h2>
             <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {related.map((b) => <BusinessCard key={b.business_id} biz={b} />)}
             </div>

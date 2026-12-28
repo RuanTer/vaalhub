@@ -48,6 +48,52 @@ export const SERVICE_PAGES = [
   { slug: 'tutoring', label: 'Tutoring', category: 'Education', searchTag: 'tutoring' },
   { slug: 'wedding-venue', label: 'Wedding Venue', category: 'Entertainment', searchTag: 'wedding venue' },
   { slug: 'function-venue', label: 'Function Venue', category: 'Entertainment', searchTag: 'function venue' },
+  { slug: 'computer-repairs', label: 'Computer Repairs', category: 'Service', searchTag: 'computer repair', also: ['computer repairs', 'it support', 'it services', 'computers', 'computer sales', 'laptop repairs'] },
+  { slug: 'cctv', label: 'CCTV & Alarms', category: 'Service', searchTag: 'cctv', also: ['alarms', 'security cameras', 'cctv installation'] },
+  { slug: 'aircon', label: 'Air Conditioning', category: 'Service', searchTag: 'air conditioning', also: ['aircon repairs', 'aircon'] },
+  { slug: 'gate-motors', label: 'Gates & Garage Doors', category: 'Construction', searchTag: 'gate motors', also: ['gate automation', 'garage doors', 'electrical gates', 'security gates', 'steel gates'] },
+  { slug: 'kitchens', label: 'Kitchens & Cupboards', category: 'Construction', searchTag: 'kitchens', also: ['built-in cupboards', 'cabinets', 'carpentry'] },
+  { slug: 'building-supplies', label: 'Hardware & Building Supplies', category: 'Retail', searchTag: 'building supplies', also: ['hardware'] },
+  { slug: 'swimming-pools', label: 'Swimming Pools', category: 'Construction', searchTag: 'swimming pools' },
+  { slug: 'tree-felling', label: 'Tree Felling', category: 'Service', searchTag: 'tree felling' },
+  { slug: 'rubble-removal', label: 'Rubble Removal & Skips', category: 'Service', searchTag: 'rubble removal', also: ['waste removal', 'skip hire'] },
+  { slug: 'auto-electrician', label: 'Auto Electrician', category: 'Automotive', searchTag: 'auto electrician' },
+  { slug: 'car-dealer', label: 'Car Dealers', category: 'Automotive', searchTag: 'car dealer', also: ['used cars', 'new cars'] },
+  { slug: 'courier', label: 'Couriers', category: 'Service', searchTag: 'courier' },
+  { slug: 'restaurant', label: 'Restaurants', category: 'Restaurant', searchTag: 'restaurant', also: ['grill', 'seafood'] },
+  { slug: 'cakes', label: 'Cakes & Bakeries', category: 'Restaurant', searchTag: 'cakes', also: ['bakery'] },
+  { slug: 'butchery', label: 'Butcheries', category: 'Retail', searchTag: 'butchery' },
+  { slug: 'party-hire', label: 'Party & Tent Hire', category: 'Entertainment', searchTag: 'party hire', also: ['tent hire', 'jumping castles'] },
+  { slug: 'photographer', label: 'Photographers', category: 'Entertainment', searchTag: 'photographer', also: ['photography', 'wedding photography', 'wedding photographer'] },
+  { slug: 'nail-salon', label: 'Nail Salons', category: 'Healthcare', searchTag: 'nail salon', also: ['nails'] },
+  { slug: 'optometrist', label: 'Optometrists', category: 'Healthcare', searchTag: 'optometrist' },
+  { slug: 'printing', label: 'Printing & Signage', category: 'Professional Services', searchTag: 'printing', also: ['signage', 'banners'] },
+  { slug: 'web-design', label: 'Web Design', category: 'Professional Services', searchTag: 'web design', also: ['web hosting'] },
+  { slug: 'guest-house', label: 'Guest Houses & Lodges', category: 'Accommodation', searchTag: 'guest house', also: ['guesthouse', 'accommodation', 'lodge', 'self catering', 'bed and breakfast'] },
+  { slug: 'school', label: 'Schools', category: 'Education', searchTag: 'school', also: ['primary school', 'high school', 'private school'] },
 ];
 
 export const SERVICE_MAP = Object.fromEntries(SERVICE_PAGES.map((s) => [s.slug, s]));
+
+/**
+ * The Services page: grouped the way people think about it, most needed groups first.
+ * Vets come back here once at least one is listed.
+ * "plumbing" keeps its own address for Google but shows the same businesses as "plumber", so it is not listed twice.
+ */
+export const SERVICE_GROUPS = [
+  { title: 'Home repairs', slugs: ['plumber', 'electrician', 'handyman', 'aircon', 'gate-motors', 'roofing', 'painting', 'waterproofing', 'solar', 'locksmith'] },
+  { title: 'Computers and security', slugs: ['computer-repairs', 'cctv', 'security', 'web-design', 'printing'] },
+  { title: 'Cars', slugs: ['mechanic', 'auto-electrician', 'tyres', 'towing', 'panel-beater', 'car-wash', 'car-dealer', 'driving-school'] },
+  { title: 'Cleaning and garden', slugs: ['cleaning', 'garden-service', 'landscaping', 'tree-felling', 'pest-control', 'swimming-pools', 'rubble-removal', 'removals', 'courier'] },
+  { title: 'Building and renovating', slugs: ['building', 'kitchens', 'tiling', 'paving', 'fencing', 'welding', 'electrical', 'building-supplies'] },
+  { title: 'Food', slugs: ['restaurant', 'takeaway', 'pizza', 'coffee-shop', 'steakhouse', 'butchery', 'cakes', 'catering'] },
+  { title: 'Health and beauty', slugs: ['hair-salon', 'beauty-salon', 'nail-salon', 'gym', 'doctor', 'dentist', 'pharmacy', 'optometrist', 'physiotherapy'] },
+  { title: 'Events and places to stay', slugs: ['function-venue', 'wedding-venue', 'party-hire', 'photographer', 'guest-house'] },
+  { title: 'Children and schools', slugs: ['creche', 'school', 'tutoring'] },
+  { title: 'Professional services', slugs: ['attorney', 'accountant', 'estate-agent', 'insurance'] },
+];
+/** Services people can pick from, without the double. */
+export const LISTED_SERVICES = SERVICE_GROUPS.flatMap((g) => g.slugs.map((slug) => SERVICE_MAP[slug]));
+
+/** Lower case for use inside a sentence. */
+export const inSentence = (label) => label.toLowerCase().replace('cctv', 'CCTV');

@@ -9,7 +9,8 @@ import {
 import { areaShort } from '../../lib/area';
 import ListingTools from './ListingTools';
 import Recommend from './Recommend';
-import { BadgesExplained } from './Badges';
+import { whatTheyDo } from '../../lib/whatTheyDo';
+import { BadgesExplained, NameWithTick } from './Badges';
 import { trackBusinessAction, whatsappLink } from '../../lib/track';
 
 function Action({ href, icon, label, onClick, external }) {
@@ -92,10 +93,8 @@ export default function BusinessSheet({ biz, onClose }) {
             {biz.featured_homepage === 1 && (
               <span className="mb-1 inline-block text-[11px] font-bold uppercase tracking-wide text-vaal-orange-700">Featured</span>
             )}
-            <h2 className="text-[22px] font-bold leading-tight flex items-start gap-1.5">
-              <span>{biz.business_name}</span>
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted">{[biz.category, areaShort(biz)].filter(Boolean).join(' · ')}</p>
+            <h2 className="text-[22px] font-bold leading-tight"><NameWithTick biz={biz} big /></h2>
+            <p className="mt-1 text-sm text-ink-muted">{[whatTheyDo(biz), areaShort(biz)].filter(Boolean).join(' · ')}</p>
             <BadgesExplained biz={biz} className="mt-2" />
             {biz.google_rating > 0 && (
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold">

@@ -59,20 +59,21 @@ export const TOWNS = [
   },
 ];
 
-// Shown in the menu and on the homepage. Slugs must exist in pages/ServiceLanding.jsx
+// Shown on the homepage, town pages and in the menu, most needed first. The slugs must exist in config/services.js.
+// Chosen from what visitors open (Google Analytics, December 2026) and what people need often. The footer shows the first 8.
 export const POPULAR_SERVICES = [
   { slug: 'plumber', label: 'Plumbers' },
   { slug: 'electrician', label: 'Electricians' },
-  { slug: 'solar', label: 'Solar installers' },
+  { slug: 'computer-repairs', label: 'Computer repairs' },
   { slug: 'mechanic', label: 'Mechanics' },
-  { slug: 'garden-service', label: 'Garden services' },
   { slug: 'cleaning', label: 'Cleaning' },
-  { slug: 'security', label: 'Security' },
+  { slug: 'solar', label: 'Solar installers' },
   { slug: 'building', label: 'Builders' },
+  { slug: 'security', label: 'Security' },
+  { slug: 'garden-service', label: 'Garden services' },
+  { slug: 'handyman', label: 'Handymen' },
   { slug: 'hair-salon', label: 'Hair salons' },
-  { slug: 'dentist', label: 'Dentists' },
-  { slug: 'attorney', label: 'Attorneys' },
-  { slug: 'accountant', label: 'Accountants' },
+  { slug: 'restaurant', label: 'Restaurants' },
 ];
 
 // Listing packages shown on /advertise. Change prices here in one place.
@@ -82,7 +83,7 @@ export const PACKAGES = [
     name: 'Free listing',
     price: 'R0',
     period: '',
-    features: ['Your business in the directory', 'WhatsApp and call buttons', 'Shown on your service and town pages', 'Verified badge once claimed', 'Send updates any time'],
+    features: ['Your business in the directory', 'WhatsApp and call buttons', 'Shown on your service and town pages', 'Verified tick once claimed', 'Send updates any time'],
     cta: { label: 'List your business', to: '/add-business' },
   },
   {
@@ -91,7 +92,7 @@ export const PACKAGES = [
     price: 'R99',
     period: 'per month',
     highlight: true,
-    features: ['Everything in Free', 'Featured strip on the homepage', 'Top of your service and town pages', 'Monthly report of views, calls and WhatsApp taps'],
+    features: ['Everything in Free', 'Featured strip on the homepage', 'Top of the pages for the services you offer, and your town', 'Monthly report of views, calls and WhatsApp taps'],
     cta: { label: 'Get featured', package: 'Featured' },
   },
 ];

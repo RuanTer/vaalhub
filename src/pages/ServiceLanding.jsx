@@ -3,11 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import React from 'react';
 import TownResults from '../components/business/TownResults';
-import FeaturedStrip from '../components/business/FeaturedStrip';
 import { serviceIcon } from '../config/serviceIcons';
 import { ChevronRight, Plus } from 'lucide-react';
 import { staticFetch } from '../lib/staticApi';
-import { SERVICE_PAGES } from '../config/services';
+import { LISTED_SERVICES, SERVICE_GROUPS, SERVICE_PAGES, inSentence } from '../config/services';
 
 const SITE_URL = 'https://vaalhub.co.za';
 const SITE_NAME = 'VaalHub';
@@ -93,8 +92,8 @@ export default function ServiceLanding() {
     : `${serviceName} in the Vaal Triangle${countText} | VaalHub`;
 
   const pageDescription = locationInfo
-    ? `Find trusted ${serviceName.toLowerCase()} in ${locationName}, Vaal Triangle. Compare reviews, contact details and get quotes. Browse verified local ${serviceName.toLowerCase()} businesses on VaalHub.`
-    : `Find the best ${serviceName.toLowerCase()} across the Vaal Triangle. Compare reviews, get contact details and quotes from verified local businesses on VaalHub.`;
+    ? `Find trusted ${inSentence(serviceName)} in ${locationName}, Vaal Triangle. Compare reviews, contact details and get quotes. Browse verified local ${inSentence(serviceName)} businesses on VaalHub.`
+    : `Find the best ${inSentence(serviceName)} across the Vaal Triangle. Compare reviews, get contact details and quotes from verified local businesses on VaalHub.`;
 
   const pageUrl = locationInfo
     ? `${SITE_URL}/businesses/services/${serviceSlug}/${locationSlug}/`
@@ -103,7 +102,7 @@ export default function ServiceLanding() {
   const keywords = [
     serviceName, serviceInfo.searchTag, locationName,
     'Vaal Triangle', 'Vereeniging', 'Vanderbijlpark',
-    `${serviceName.toLowerCase()} near me`, `${serviceName.toLowerCase()} ${locationName}`,
+    `${inSentence(serviceName)} near me`, `${inSentence(serviceName)} ${locationName}`,
     'VaalHub',
   ].join(', ');
 
@@ -151,18 +150,22 @@ export default function ServiceLanding() {
     }),
   } : null;
 
+  // "a plumber", "an attorney", but "cleaning services" and "solar installation"
+  const noun = inSentence(serviceName);
+  const withA = /(s|ing|ion|therapy|pizza|fitness|insurance|design|daycare|away)$/.test(noun) || /&/.test(noun) ? noun : `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`;
+
   // JSON-LD: FAQ
   const faqQuestions = locationInfo
     ? [
-        { q: `Where can I find a ${serviceName.toLowerCase()} in ${locationName}?`, a: `VaalHub lists verified ${serviceName.toLowerCase()} businesses in ${locationName}. Browse our directory to compare reviews, contact details and services offered.` },
-        { q: `How much does a ${serviceName.toLowerCase()} cost in ${locationName}?`, a: `Prices for ${serviceName.toLowerCase()} in ${locationName} vary by provider. Contact businesses directly through VaalHub to request quotes and compare rates.` },
-        { q: `What ${serviceName.toLowerCase()} services are available near ${locationName}?`, a: `${locationName} and the wider Vaal Triangle have many ${serviceName.toLowerCase()} providers. Use VaalHub to find businesses near you with reviews and verified contact information.` },
-        { q: `How do I choose the best ${serviceName.toLowerCase()} in ${locationName}?`, a: `Check Google reviews, verify contact details, and compare multiple ${serviceName.toLowerCase()} providers on VaalHub to find the best fit for your needs in ${locationName}.` },
+        { q: `Where can I find ${withA} in ${locationName}?`, a: `VaalHub lists verified ${inSentence(serviceName)} businesses in ${locationName}. Browse our directory to compare reviews, contact details and services offered.` },
+        { q: `What does ${withA} cost in ${locationName}?`, a: `Prices for ${inSentence(serviceName)} in ${locationName} vary by provider. Contact businesses directly through VaalHub to request quotes and compare rates.` },
+        { q: `Which businesses offer this near ${locationName}?`, a: `${locationName} and the wider Vaal Triangle have many ${inSentence(serviceName)} providers. Use VaalHub to find businesses near you with reviews and verified contact information.` },
+        { q: `How do I choose ${withA} in ${locationName}?`, a: `Check Google reviews, verify contact details, and compare multiple ${inSentence(serviceName)} providers on VaalHub to find the best fit for your needs in ${locationName}.` },
       ]
     : [
-        { q: `Where can I find a ${serviceName.toLowerCase()} in the Vaal Triangle?`, a: `VaalHub lists ${serviceName.toLowerCase()} businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Browse our directory to compare options.` },
-        { q: `How do I choose the best ${serviceName.toLowerCase()} in the Vaal Triangle?`, a: `Compare reviews, check verified status, and contact multiple providers through VaalHub to find the right ${serviceName.toLowerCase()} for your needs.` },
-        { q: `Are there verified ${serviceName.toLowerCase()} businesses on VaalHub?`, a: `Yes, VaalHub features verified businesses with confirmed contact details and Google reviews to help you make informed decisions.` },
+        { q: `Where can I find ${withA} in the Vaal Triangle?`, a: `VaalHub lists ${inSentence(serviceName)} businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Browse our directory to compare options.` },
+        { q: `How do I choose ${withA} in the Vaal Triangle?`, a: `Compare reviews, check verified status, and contact multiple providers through VaalHub to find the right ${inSentence(serviceName)} for your needs.` },
+        { q: `Are there verified ${inSentence(serviceName)} businesses on VaalHub?`, a: `Yes, VaalHub features verified businesses with confirmed contact details and Google reviews to help you make informed decisions.` },
       ];
 
   const faqSchema = {
@@ -198,8 +201,9 @@ export default function ServiceLanding() {
 
   // ── Related services ─────────────────────────────────────────────────────
 
-  const relatedServices = SERVICE_PAGES
-    .filter(s => s.category === serviceInfo.category && s.slug !== serviceSlug)
+  const group = SERVICE_GROUPS.find((g) => g.slugs.includes(serviceSlug));
+  const relatedServices = LISTED_SERVICES
+    .filter((s) => (group ? group.slugs.includes(s.slug) : s.category === serviceInfo.category) && s.slug !== serviceSlug)
     .slice(0, 8);
 
 
@@ -237,8 +241,8 @@ export default function ServiceLanding() {
 
   const heading = locationInfo ? `${serviceName} in ${locationName}` : `${serviceName} in the Vaal Triangle`;
   const intro = locationInfo
-    ? `Local ${serviceName.toLowerCase()} businesses in ${locationName}. Tap a business to see contact details, reviews and directions.`
-    : `${serviceName} businesses across Vereeniging, Vanderbijlpark, Meyerton and Sasolburg. Pick a town to narrow it down.`;
+    ? 'Tap a business to see its contact details and directions.'
+    : 'Pick a town, or see everyone in the Vaal below.';
   const Icon = serviceIcon(serviceSlug);
   const pill = (active) => (active ? 'chip-active' : 'chip');
 
@@ -273,8 +277,6 @@ export default function ServiceLanding() {
         </div>
       </section>
 
-      <FeaturedStrip title={`Featured ${serviceInfo.category.toLowerCase()} businesses`} category={serviceInfo.category} location={locationInfo ? locationInfo.label : ''} />
-
       <div className="container-page py-5">
         <p className="mb-3 text-sm text-ink-muted" aria-live="polite">
           {loading ? 'Loading...' : `${businesses.length} ${businesses.length === 1 ? 'business' : 'businesses'} ${locationInfo ? `for ${locationName}` : 'in the Vaal Triangle'}`}
@@ -284,7 +286,7 @@ export default function ServiceLanding() {
 
         {!loading && !error && businesses.length === 0 && (
           <div className="card p-8 text-center">
-            <h2 className="text-lg font-semibold">No {serviceName.toLowerCase()} listed {locationInfo ? `in ${locationName}` : ''} yet</h2>
+            <h2 className="text-lg font-semibold">No {inSentence(serviceName)} listed {locationInfo ? `in ${locationName}` : ''} yet</h2>
             <p className="mt-1 text-sm text-ink-muted">Know one? Add it for free and help others find them.</p>
             <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
               {locationInfo && <Link to={`/businesses/services/${serviceSlug}`} className="btn-secondary">See all towns</Link>}
@@ -297,7 +299,7 @@ export default function ServiceLanding() {
 
         <div className="mt-6 card flex items-center justify-between gap-3 p-4">
           <p className="text-[15px]">
-            <span className="font-semibold">Are you a {serviceName.toLowerCase()} in {locationName}?</span>{' '}
+            <span className="font-semibold">Do you offer this in {locationName}?</span>{' '}
             <span className="text-ink-muted">Listing is free.</span>
           </p>
           <Link to="/add-business" className="btn-primary shrink-0 min-h-[40px] px-4 text-sm">Add yours</Link>
@@ -318,7 +320,7 @@ export default function ServiceLanding() {
         )}
 
         <section className="mt-8">
-          <h2 className="text-lg font-bold">Questions about {serviceName.toLowerCase()} in {locationName}</h2>
+          <h2 className="text-lg font-bold">Questions about {inSentence(serviceName)} in {locationName}</h2>
           <div className="mt-3 card divide-y divide-black/5">
             {faqQuestions.map((faq) => (
               <details key={faq.q} className="group p-4">
