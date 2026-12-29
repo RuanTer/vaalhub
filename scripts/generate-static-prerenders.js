@@ -28,7 +28,7 @@ const pages = [
     `<h1>Businesses by town</h1>${townLinks}`],
   ['/add-business', 'List, Claim or Update Your Vaal Business Free | VaalHub',
     'Add your Vaal Triangle business to VaalHub for free, or claim it if we already have it. Customers find you by service and town and can call or WhatsApp you in one tap.',
-    '<h1>List your business free</h1><p>Add your business to the Vaal Triangle directory at no cost.</p><p><a href="/advertise">See featured listings</a></p>'],
+    '<h1>Get found in the Vaal, free</h1><p>People use VaalHub to find a local business, then call or WhatsApp you.</p><p><a href="/advertise">See featured listings</a></p>'],
   ['/claim-business', 'Claim Your Business Listing | VaalHub',
     'Already listed on VaalHub? Claim your listing for free to get the verified tick and keep your details current.',
     '<h1>Claim your business listing</h1><p>Get the verified tick for free.</p>'],

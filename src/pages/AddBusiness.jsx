@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, ChevronDown, MapPin, Clock } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { buildPageMeta } from '../hooks/useSEO';
@@ -277,21 +277,9 @@ export default function AddBusiness() {
 
       <section className="bg-white border-b border-black/5">
         <div className="container-page py-6 sm:py-10">
-          <h1 className="text-[28px] sm:text-4xl font-extrabold">List your business free</h1>
-          <p className="mt-1 text-[15px] sm:text-lg text-ink-muted max-w-xl">{adding ? 'Tell us the basics. It takes about two minutes.' : 'Type your business name first. We may already have it, and then you only need to claim or update it.'}</p>
+          <h1 className="text-[28px] sm:text-4xl font-extrabold">{adding ? 'List your business free' : 'Get found in the Vaal, free'}</h1>
+          <p className="mt-1 text-[15px] sm:text-lg text-ink-muted max-w-xl">{adding ? 'Tell us the basics. It takes about two minutes.' : 'People use VaalHub to find a local business, then call or WhatsApp you.'}</p>
           {!adding && <div className="mt-5 max-w-xl"><InvitedBy className="mb-4" /><OwnerStart onAdd={startForm} /></div>}
-          {!adding && <ul className="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            {[
-              { icon: BadgeCheck, label: 'Always free', desc: 'No listing fees, ever' },
-              { icon: MapPin, label: 'One listing, every town', desc: 'Choose all the towns you serve on one form' },
-              { icon: Clock, label: 'Live in 1 to 2 days', desc: 'We check every listing first' },
-            ].map(({ icon, label, desc }) => { const Icon = icon; return (
-              <li key={label} className="card flex items-center gap-3 p-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-vaal-orange-50"><Icon className="h-5 w-5 text-vaal-orange-600" aria-hidden="true" /></span>
-                <span><span className="block text-[15px] font-semibold">{label}</span><span className="block text-[13px] text-ink-muted">{desc}</span></span>
-              </li>
-            ); })}
-          </ul>}
         </div>
       </section>
 
