@@ -16,9 +16,12 @@ const OUT = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
 const moves = [['/towns/sharpeville', '/towns/vanderbijlpark', 'Vanderbijlpark']];
 for (const s of SERVICE_PAGES) {
-  const to = existsSync(join(OUT, 'businesses', 'services', s.slug, 'vanderbijlpark'))
-    ? `/businesses/services/${s.slug}/vanderbijlpark` : `/businesses/services/${s.slug}`;
-  moves.push([`/businesses/services/${s.slug}/sharpeville`, to, `${s.label} in Vanderbijlpark`]);
+  // Forward to a page that exists, so an old address never lands on a missing page.
+  const has = (...p) => existsSync(join(OUT, 'businesses', 'services', ...p, 'index.html'));
+  const to = has(s.slug, 'vanderbijlpark') ? `/businesses/services/${s.slug}/vanderbijlpark`
+    : has(s.slug) ? `/businesses/services/${s.slug}` : '/services';
+  const label = to.endsWith('/vanderbijlpark') ? `${s.label} in Vanderbijlpark` : to === '/services' ? 'all services' : s.label;
+  moves.push([`/businesses/services/${s.slug}/sharpeville`, to, label]);
 }
 
 for (const [from, to, label] of moves) {
