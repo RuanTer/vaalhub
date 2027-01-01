@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import React from 'react';
 import TownResults from '../components/business/TownResults';
+import QuoteRequest from '../components/business/QuoteRequest';
 import { serviceIcon } from '../config/serviceIcons';
 import { ChevronRight, Plus } from 'lucide-react';
 import { staticFetch } from '../lib/staticApi';
@@ -293,6 +294,10 @@ export default function ServiceLanding() {
               <Link to="/add-business" className="btn-primary"><Plus className="h-4 w-4" />Add a business</Link>
             </div>
           </div>
+        )}
+
+        {!loading && !error && (
+          <QuoteRequest serviceName={serviceName} serviceSlug={serviceSlug} town={locationInfo?.label} businesses={businesses} />
         )}
 
         <TownResults items={businesses} town={locationInfo?.label} />
