@@ -31,7 +31,8 @@ function quoteSheet_(name, headers) {
   return sh;
 }
 
-function clip_(v, n) { return String(v == null ? '' : v).slice(0, n); }
+// Cut to length, and stop a value that starts like a formula (=, +, -, @) from running as one in the sheet
+function clip_(v, n) { var s = String(v == null ? '' : v).slice(0, n); return /^[=+\-@]/.test(s) ? "'" + s : s; }
 
 /** Businesses that may receive leads: id -> { name, email }. */
 function payingBusinesses_() {
@@ -80,7 +81,7 @@ function handleQuoteRequest(p) {
   });
 
   quoteSheet_(QUOTE_TAB, QUOTE_HEADERS).appendRow([
-    new Date(), service, town, when, details, name, "'" + phone, ids.join(','), clip_(p.business_names, 300),
+    new Date(), service, town, when, details, name, (phone.charAt(0) === "'" ? phone : "'" + phone), ids.join(','), clip_(p.business_names, 300),
     sendTo.map(function (id) { return paying[id].name; }).join(', ') || 'nobody (no paying business matched)',
     clip_(p.consent, 80), clip_(p.page, 200), clip_(p.came_from, 200),
   ]);
