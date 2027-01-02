@@ -61,10 +61,8 @@ function handleQuoteRequest(p) {
 
   sendTo.forEach(function (id) {
     var b = paying[id];
-    MailApp.sendEmail({
+    vhSendMail_({ // SendMail.gs: from info@vaalhub.co.za once it's set up
       to: b.email,
-      name: 'VaalHub',
-      replyTo: 'info@vaalhub.co.za',
       subject: 'New quote request: ' + service + (town ? ' in ' + town : ''),
       body: 'Hi ' + b.name + '\n\n' +
         'Someone asked for a quote through your VaalHub listing.\n\n' +

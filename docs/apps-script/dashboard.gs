@@ -94,10 +94,8 @@ function dashLogin_(d) {
   var token = dashNewToken_();
   PropertiesService.getScriptProperties().setProperty('dl_' + dashHash_(token),
     JSON.stringify({ ids: ids, exp: Date.now() + DASH_LINK_MINUTES * 60000 }));
-  MailApp.sendEmail({
+  vhSendMail_({ // SendMail.gs: from info@vaalhub.co.za once it's set up
     to: email,
-    name: 'VaalHub',
-    replyTo: 'info@vaalhub.co.za',
     subject: 'Your VaalHub dashboard sign-in link',
     body: 'Hi\n\nHere is your link to your VaalHub business dashboard:\n\n' + DASH_SITE + '?t=' + token + '\n\n' +
       'It works once, for ' + DASH_LINK_MINUTES + ' minutes. After that your phone stays signed in for ' + DASH_SESSION_DAYS + ' days.\n\n' +
