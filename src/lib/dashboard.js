@@ -4,6 +4,7 @@
  * The session key lives only on the owner's own device (localStorage) and expires after 30 days.
  */
 import { API_ENDPOINTS } from '../config/api';
+import { addFiles } from './forms';
 
 const KEY = 'vh_dash_session';
 
@@ -30,13 +31,14 @@ const SAMPLE = {
   }],
 };
 
-async function call(type, fields = {}) {
+async function call(type, fields = {}, files = []) {
   if (import.meta.env.VITE_PREVIEW) {
     if (type === 'dash_data') return SAMPLE;
     if (type === 'dash_session') return { success: true, session: 'preview' };
     return { success: true };
   }
   const params = new URLSearchParams({ type, ...fields });
+  await addFiles(params, files);
   const res = await fetch(API_ENDPOINTS.FORMS, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -53,4 +55,9 @@ async function call(type, fields = {}) {
 export const askForLink = (email) => call('dash_login', { email });
 export const openLink = (token) => call('dash_session', { token });
 export const loadDashboard = (session) => call('dash_data', { session });
+/** Saves a request for VaalHub to review. It never changes the listing. `changes` holds only the fields the owner changed. */
+export const sendChange = (session, businessId, changes, note, files) => call('dash_change', {
+  session, business_id: String(businessId), note,
+  ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [`change_${k}`, v])),
+}, files);
 export const signOut = (session) => call('dash_logout', { session });

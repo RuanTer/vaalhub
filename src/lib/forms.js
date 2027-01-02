@@ -17,6 +17,18 @@ function fileToBase64(file) {
   });
 }
 
+/** Adds up to 10 files (max 3 MB each) to a form, the way the script reads them. */
+export async function addFiles(params, files) {
+  const usable = files.filter(Boolean).slice(0, 10);
+  for (let i = 0; i < usable.length; i++) {
+    const f = usable[i];
+    if (f.size > MAX_FILE_BYTES) throw new Error(`"${f.name}" is larger than 3 MB.`);
+    params.append(`file_${i}`, await fileToBase64(f));
+    params.append(`file_${i}_name`, f.name);
+    params.append(`file_${i}_type`, f.type);
+  }
+}
+
 /**
  * @param {string} type  one of: business_submission, claim_request, listing_update, contact, advertising
  * @param {object} fields  plain text fields
@@ -32,14 +44,7 @@ export async function submitForm(type, fields = {}, files = []) {
   // "082 111 2222" with spaces: Google Sheets then keeps it as text and does not drop the 0
   Object.entries(fields).forEach(([k, v]) => params.append(k, v == null ? '' : /phone/.test(k) ? firstPhone(v) || String(v) : String(v)));
 
-  const usable = files.filter(Boolean).slice(0, 10);
-  for (let i = 0; i < usable.length; i++) {
-    const f = usable[i];
-    if (f.size > MAX_FILE_BYTES) throw new Error(`"${f.name}" is larger than 3 MB.`);
-    params.append(`file_${i}`, await fileToBase64(f));
-    params.append(`file_${i}_name`, f.name);
-    params.append(`file_${i}_type`, f.type);
-  }
+  await addFiles(params, files);
 
   const res = await fetch(API_ENDPOINTS.FORMS, {
     method: 'POST',

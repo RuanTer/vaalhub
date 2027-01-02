@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Eye, LayoutGrid, LogOut, MapPin, MessageCircle, Phone, Globe, Mail } from 'lucide-react';
+import ChangeRequest from '../components/business/ChangeRequest';
 import { buildPageMeta } from '../hooks/useSEO';
 import { askForLink, openLink, loadDashboard, signOut, dashSession } from '../lib/dashboard';
 import { whatsappLink } from '../lib/track';
@@ -63,13 +64,14 @@ function SignIn({ note }) {
   );
 }
 
-function BusinessPanel({ biz }) {
+function BusinessPanel({ biz, session }) {
   const now = biz.stats?.current || {};
   const before = biz.stats?.previous || {};
   return (
     <section className="mt-6">
       <h2 className="text-xl font-bold">{biz.business_name}</h2>
-      <p className="text-[13px] text-ink-muted">Last 30 days</p>
+      <ChangeRequest businessId={biz.business_id} session={session} />
+      <p className="mt-5 text-[13px] text-ink-muted">Last 30 days</p>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {TILES.map((t) => {
           const Icon = t.icon;
@@ -175,7 +177,7 @@ export default function Dashboard() {
               <button type="button" onClick={onSignOut} className="btn-secondary min-h-[40px] px-4 text-sm"><LogOut className="h-4 w-4" />Sign out</button>
             </div>
             {PREVIEW && <p className="mt-2 text-[13px] text-ink-muted">Preview with made-up numbers.</p>}
-            {data.businesses.map((b) => <BusinessPanel key={b.business_id} biz={b} />)}
+            {data.businesses.map((b) => <BusinessPanel key={b.business_id} biz={b} session={session} />)}
             <p className="mt-8 text-[13px] text-ink-muted">
               Numbers update once a day{data.updated ? `, last on ${dateText(data.updated)}` : ''}. A tap on Call means someone pressed the button, not that the call went through. Visitors who block tracking aren't counted, so real numbers are a little higher.
             </p>
