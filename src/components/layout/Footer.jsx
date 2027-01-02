@@ -63,6 +63,7 @@ export default function Footer() {
             <li><Link to="/email-choices" className={item}>Your email choices</Link></li>
             <li><Link to="/refer" className={item}>Invite a business</Link></li>
             <li><Link to="/advertise" className={item}>Get featured</Link></li>
+            <li><Link to="/dashboard" className={item}>Business dashboard</Link></li>
             <li><Link to="/contact" className={item}>Contact us</Link></li>
           </Col>
         </div>

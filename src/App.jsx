@@ -30,6 +30,7 @@ const Saved = lazy(() => import('./pages/Saved'));
 const ServicesIndex = lazy(() => import('./pages/ServicesIndex'));
 const TownsIndex = lazy(() => import('./pages/TownsIndex'));
 const Advertise = lazy(() => import('./pages/Advertise'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Subscribe = lazy(() => import('./pages/Subscribe'));
@@ -91,6 +92,7 @@ function AppInner() {
         <Route path="/email-choices" element={<EmailChoices />} />
         <Route path="/refer" element={<Refer />} />
         <Route path="/advertise" element={<Advertise />} />
+        <Route path="/dashboard" element={<Dashboard />} />
 
         {/* Business news (small, in the footer) */}
         <Route path="/news/*" element={<Navigate to="/businesses" replace />} />

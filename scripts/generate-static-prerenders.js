@@ -44,16 +44,20 @@ const pages = [
   ['/advertise', 'Get Featured on VaalHub | Advertise to Vaal Triangle Customers',
     'Featured listings at the top of your service and town pages, a homepage spot and monthly reports of calls and WhatsApp taps.',
     '<h1>Get featured on VaalHub</h1><p>Be the first business people see in your service and town.</p><p><a href="/add-business">Or list your business free</a></p>'],
+  ['/dashboard', 'Business Dashboard | VaalHub',
+    'Featured VaalHub businesses: sign in to see how often customers find you and the quote requests sent to you.',
+    '<h1>Your business dashboard</h1><p>For Featured businesses.</p>', true],
   ['/contact', 'Contact VaalHub', 'Contact the VaalHub team about your listing, advertising or anything else.', '<h1>Contact VaalHub</h1>'],
   ['/subscribe', 'Newsletter: New Vaal Businesses and Deals | VaalHub', 'One short email when new businesses and deals open near you in the Vaal Triangle.', '<h1>VaalHub newsletter</h1>'],
   ['/privacy', 'Privacy Policy | VaalHub', 'How VaalHub handles your information.', '<h1>Privacy policy</h1>'],
   ['/terms', 'Terms of Use | VaalHub', 'The terms for using VaalHub.', '<h1>Terms of use</h1>'],
 ];
 
-for (const [path, title, description, body] of pages) {
+for (const [path, title, description, body, noindex = false] of pages) {
   writePage(OUT, path, {
     title,
     description,
+    noindex,
     body: `${body}\n<p><a href="/">VaalHub home</a></p>`,
     jsonLd: [breadcrumbLd([['Home', '/'], [title.split(' | ')[0], path]])],
   });
