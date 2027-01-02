@@ -1,5 +1,5 @@
 const Privacy = () => {
-  const lastUpdated = 'February 1, 2026';
+  const lastUpdated = 'January 2027';
 
   const sections = [
     {
@@ -8,7 +8,7 @@ const Privacy = () => {
     },
     {
       title: 'Information We Collect',
-      content: `We collect information you provide directly to us, such as when you subscribe to our newsletter or fill out an advertising inquiry form. The types of information we may collect include:\n\n• Email address (for newsletter subscriptions)\n• Name, business name, phone number, and email (for advertising inquiries)\n• Any other information you choose to provide in your communications with us\n\nWhen you list or claim a business we also note how you reached us, for example which advert, post or invite link. This is remembered on your own device for 30 days and sent to us only with that form.\n\nWhen you recommend a business we ask your name and a cellphone number or email address, only to check that the recommendation is real. We never show these or pass them to the business. The website shows only how many people recommended it.\n\nWe also automatically collect certain technical information when you visit our site, including:\n\n• IP address\n• Browser type and version\n• Operating system\n• Pages visited and time spent\n• Referring URLs\n• Google Analytics data`,
+      content: `We collect information you provide directly to us, such as when you subscribe to our newsletter or fill out an advertising inquiry form. The types of information we may collect include:\n\n• Email address (for newsletter subscriptions)\n• Name, business name, phone number, and email (for advertising inquiries)\n• Any other information you choose to provide in your communications with us\n\nWhen you list or claim a business we also note how you reached us, for example which advert, post or invite link. This is remembered on your own device for 30 days and sent to us only with that form.\n\nWhen you ask for quotes on a service page we ask your name, phone or WhatsApp number, town and what you need. We send these only to the businesses named on the form, and only after you tick the box that agrees to it. They may contact you about that job, and we ask them not to use your details for anything else. We keep quote requests for 12 months, then delete them, and we never add you to a mailing list from this form.\n\nWhen you recommend a business we ask your name and a cellphone number or email address, only to check that the recommendation is real. We never show these or pass them to the business. The website shows only how many people recommended it.\n\nWe also automatically collect certain technical information when you visit our site, including:\n\n• IP address\n• Browser type and version\n• Operating system\n• Pages visited and time spent\n• Referring URLs\n• Google Analytics data`,
     },
     {
       title: 'How We Use Your Information',
@@ -16,7 +16,7 @@ const Privacy = () => {
     },
     {
       title: 'Information Sharing',
-      content: `We do not sell, trade, or rent your personal information to third parties. We may share your information in the following circumstances:\n\n• With service providers who assist us in operating our website (e.g., hosting providers, analytics services)\n• When required by law or legal process\n• To protect the rights, property, or safety of VaalHub, our users, or the public\n• With your explicit consent`,
+      content: `We do not sell, trade, or rent your personal information to third parties. We may share your information in the following circumstances:\n\n• With service providers who assist us in operating our website (e.g., hosting providers, analytics services)\n• When required by law or legal process\n• To protect the rights, property, or safety of VaalHub, our users, or the public\n• With the businesses you choose, when you ask for quotes\n• With your explicit consent`,
     },
     {
       title: 'Cookies and Tracking',

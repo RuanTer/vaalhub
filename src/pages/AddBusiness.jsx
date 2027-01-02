@@ -41,6 +41,19 @@ const CATEGORY_TAGS = {
   Entertainment: ['Cinema', 'Bowling', 'Casino', 'Nightclub', 'Live Music', 'Venue', 'Party Hire', 'Kids Entertainment'],
 };
 
+/** Every service the form knows, with its group, so an owner can start from "plumber" instead of guessing "Construction". */
+const SERVICE_INDEX = Object.entries(CATEGORY_TAGS)
+  .flatMap(([category, tags]) => tags.map((tag) => ({ tag, category })));
+
+function findServices(text) {
+  const q = text.trim().toLowerCase();
+  if (q.length < 2) return [];
+  return SERVICE_INDEX
+    .filter((s) => s.tag.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+    .sort((a, b) => Number(!a.tag.toLowerCase().startsWith(q)) - Number(!b.tag.toLowerCase().startsWith(q)))
+    .slice(0, 6);
+}
+
 const inputClass =
   'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-vaal-orange-500 focus:border-vaal-orange-500 bg-white text-gray-900 placeholder-gray-400';
 
@@ -68,6 +81,8 @@ export default function AddBusiness() {
   const [area, setArea] = useState(NO_AREA);
   const asksArea = form.category && !CUSTOMERS_VISIT.includes(form.category);
   const [selectedTags, setSelectedTags] = useState([]);
+  const [serviceText, setServiceText] = useState('');
+  const serviceHits = findServices(serviceText).filter((s) => !selectedTags.includes(s.tag));
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -91,6 +106,15 @@ export default function AddBusiness() {
   };
 
   const availableTags = CATEGORY_TAGS[form.category] || [];
+  // Services picked from another group stay visible, so they can be taken off again
+  const shownTags = [...selectedTags.filter((t) => !availableTags.includes(t)), ...availableTags];
+
+  // Picking a service fills in its group too; a second service from another group keeps the first group.
+  const pickService = ({ tag, category }) => {
+    setForm((prev) => ({ ...prev, category: prev.category || category }));
+    setSelectedTags((prev) => (prev.includes(tag) ? prev : [...prev, tag]));
+    setServiceText('');
+  };
 
   // ── File handlers ──────────────────────────────────────────────
 
@@ -389,6 +413,35 @@ export default function AddBusiness() {
                   )}
                 </div>
 
+                <div>
+                  <label htmlFor="service-search" className="block text-sm font-medium text-gray-700 mb-1.5">
+                    What do you do?
+                  </label>
+                  <input
+                    id="service-search" type="text" autoComplete="off"
+                    value={serviceText} onChange={(e) => setServiceText(e.target.value)}
+                    placeholder="e.g. plumber, hair salon, mechanic"
+                    className={inputClass}
+                  />
+                  {serviceHits.length > 0 && (
+                    <ul className="mt-2 border border-gray-200 rounded-lg divide-y divide-gray-100 overflow-hidden">
+                      {serviceHits.map((s) => (
+                        <li key={`${s.category}-${s.tag}`}>
+                          <button type="button" onClick={() => pickService(s)}
+                            className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left text-[15px] hover:bg-vaal-orange-50">
+                            <span className="font-medium text-gray-900">{s.tag}</span>
+                            <span className="text-xs text-gray-400">{s.category}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {serviceText.trim().length >= 2 && serviceHits.length === 0 && (
+                    <p className="mt-1.5 text-xs text-gray-500">Not in our list? Pick the closest category below and describe what you do.</p>
+                  )}
+                  <p className="mt-1.5 text-xs text-gray-400">Pick one or more. We use them to show you on the right service pages.</p>
+                </div>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1.5">
@@ -424,13 +477,13 @@ export default function AddBusiness() {
 
                 {asksArea && <ServiceArea base={form.location} value={area} onChange={setArea} />}
 
-                {availableTags.length > 0 && (
+                {shownTags.length > 0 && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       What services do you offer? <span className="text-gray-400 font-normal">(select all that apply)</span>
                     </label>
                     <div className="flex flex-wrap gap-2">
-                      {availableTags.map(tag => (
+                      {shownTags.map(tag => (
                         <button
                           key={tag}
                           type="button"
